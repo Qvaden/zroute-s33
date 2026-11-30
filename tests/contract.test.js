@@ -21497,6 +21497,21 @@ console.log('\nBB. Промокоды');
   equal('награды очищаются от разметки и сущностей',
     gamesParsed.active[0]?.rewards, '1 000 алмазов, 30 сундуков & 60 ускорений');
 
+  const gamesAttrFixture = `
+    <div class="promocode-list">
+      <div class="promocode" id="promo-123">
+        <div class="promocode-top">
+          <div class="promocode-added" data-added="26.11.2026"></div>
+          <div class="promocode-expires status-active">Активный</div>
+        </div>
+        <div class="promocode-description">300 алмазов</div>
+        <div class="promocode-row"><div class="promocode-value" data-code="ATTR1">ATTR1</div></div>
+      </div>
+    </div>`;
+  const gamesAttrParsed = parser?.parseGamesInstel?.(gamesAttrFixture) ?? { active: [], inactive: [] };
+  equal('разбор games-instel находит карточку с id и игнорирует promocode-list',
+    gamesAttrParsed.active.map((item) => item.code).join(','), 'ATTR1');
+
   const guideFixture = `
     <li class="zr-code-row"><code>WORK1</code><span class="zr-badge zr-badge--active">Active</span></li>
     <li class="zr-code-row"><code>GONE1</code><span class="zr-badge zr-badge--ended">Ended</span></li>`;

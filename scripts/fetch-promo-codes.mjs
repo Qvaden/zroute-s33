@@ -83,8 +83,9 @@ function firstMatch(text, re) {
 export function parseGamesInstel(html) {
   const active = [];
   const inactive = [];
-  const marker = '<div class="promocode">';
-  const chunks = String(html ?? '').split(marker).slice(1);
+  const chunks = String(html ?? '')
+    .split(/<div\s+[^>]*class="(?:[^"]*\s)?promocode(?:\s[^"]*)?"[^>]*>/i)
+    .slice(1);
 
   for (const chunk of chunks) {
     const code = normalizeCode(firstMatch(chunk, /data-code="([^"]+)"/));
@@ -246,12 +247,46 @@ function readPrevious(data) {
 async function fetchHtml(url) {
   const response = await fetch(url, {
     headers: {
-      'user-agent': 'Mozilla/5.0 (compatible; zroute-s33 promo codes)',
-      accept: 'text/html,application/xhtml+xml',
+      'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+      accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+      'accept-language': 'ru-RU,ru;q=0.9,en;q=0.8',
     },
+    signal: AbortSignal.timeout(20000),
   });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return response.text();
+}
+
+async function fetchViaReader(url) {
+  const response = await fetch(`https://r.jina.ai/${url}`, {
+    headers: {
+      'User-Agent': 'zroute-s33-promo-codes/1.0',
+      'X-Return-Format': 'html',
+      'X-No-Cache': 'true',
+      'x-timeout': '45',
+    },
+    signal: AbortSignal.timeout(60000),
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.text();
+}
+
+async function loadSource(source) {
+  let directError = null;
+  try {
+    const parsed = source.parse(await fetchHtml(source.url));
+    if (parsed.active.length || parsed.inactive.length) return parsed;
+    directError = new Error('пустой разбор: возможно, сменилась вёрстка источника');
+  } catch (error) {
+    directError = error;
+  }
+
+  console.warn(`Прямой запрос к ${source.name} не удался (${directError?.message ?? directError}), пробуем через r.jina.ai…`);
+  const fallback = source.parse(await fetchViaReader(source.url));
+  if (!fallback.active.length && !fallback.inactive.length) {
+    throw new Error('пустой разбор: возможно, сменилась вёрстка источника');
+  }
+  return fallback;
 }
 
 async function main() {
@@ -273,10 +308,7 @@ async function main() {
   const failed = [];
   for (const source of sources) {
     try {
-      const parsed = source.parse(await fetchHtml(source.url));
-      if (!parsed.active.length && !parsed.inactive.length) {
-        throw new Error('пустой разбор: возможно, сменилась вёрстка источника');
-      }
+      const parsed = await loadSource(source);
       active.push(...parsed.active);
       inactive.push(...parsed.inactive);
     } catch (error) {
