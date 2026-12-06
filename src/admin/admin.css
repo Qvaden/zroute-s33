@@ -424,6 +424,18 @@
 .adm-cell--empty { border-style: dashed; }
 .adm-cell--win { border-color: color-mix(in srgb, var(--win) 30%, var(--line)); }
 .adm-cell--loss { border-color: color-mix(in srgb, var(--loss) 30%, var(--line)); }
+.adm-cell--gone {
+  opacity: .78;
+  border-style: dashed;
+}
+.adm-cell__gone {
+  font-family: Inter, sans-serif;
+  font-size: var(--fs-eyebrow);
+  font-weight: 500;
+  color: var(--mute);
+  letter-spacing: .04em;
+  margin-left: var(--s-fine);
+}
 
 /*
   Кнопки отметки. Размер выбран не по вкусу, а по пальцу: 40 на 40 —

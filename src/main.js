@@ -215,6 +215,7 @@ const nav = document.getElementById('nav');
 const presidentBoard = document.getElementById('president-board');
 const bootLoader = document.getElementById('boot-loader');
 const side = document.getElementById('side');
+const sideSwitch = document.getElementById('side-switch');
 const sideClose = document.querySelector('[data-side-close]');
 const sideGrab = document.querySelector('.side__grab');
 const sideVeil = document.getElementById('side-veil');
@@ -391,6 +392,10 @@ function parseHash() {
   ищет её и не находит.
 */
 const NAV_TITLES = ['Справка', 'Общение', 'Сервер'];
+const NAV_SCOPES = {
+  forum: ['Справка', 'Общение'],
+  server: ['Сервер'],
+};
 
 /*
   ИКОНКИ РАЗДЕЛОВ — ОДИН НАБОР, ТОНКАЯ ОБВОДКА.
@@ -428,7 +433,15 @@ function navIcon(id) {
   return `<svg class="nav__icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
 }
 
-function renderNav(activeId) {
+let currentNavId = 'promocodes';
+let navScope = 'forum';
+
+function scopeOfRoute(activeId) {
+  const route = ROUTES.find((r) => (r.navAs || r.id) === activeId);
+  return route?.group === 'Сервер' ? 'server' : 'forum';
+}
+
+function paintNav(activeId, scope) {
   /* Какую вкладку подсветить, когда страница открыта: у раздела без своего
       пункта меню (`hidden`) это чужая вкладка — `navAs`. */
   const navId = (r) => r.navAs || r.id;
@@ -450,22 +463,39 @@ function renderNav(activeId) {
     как спор двух разделов за место в списке.
   */
   const shown = ROUTES.filter((r) => !r.hidden);
-  /*
-    ТРИ ГРУППЫ: «Общение», «Сервер», «Справка». Четырнадцать вкладок без
-    подписей читаются как список, а не как оглавление: человек обязан
-    сначала понять, что здесь разговоры, здесь цифры, а здесь помощь, и
-    только потом искать своё. Две прежние группы вместили не всё — «Гайды», «Малым алам», «Бот»
-    и «О проекте» стояли под подписью «Сервер», которой они не про что.
+  const allowed = NAV_SCOPES[scope] ?? NAV_SCOPES.forum;
+  const groups = NAV_TITLES.filter((t) => allowed.includes(t));
 
-    Внутри группы порядок тот же, что в ROUTES: частое выше редкого.
-  */
-  nav.innerHTML = NAV_TITLES.map(
+  nav.innerHTML = groups.map(
     (title) => `<span class="nav__group">${title}</span>${shown.filter((r) => r.group === title).map(link).join('')}`
   ).join('');
+
+  if (sideSwitch) {
+    sideSwitch.querySelectorAll('[data-nav-scope]').forEach((btn) => {
+      const on = btn.getAttribute('data-nav-scope') === scope;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-selected', String(on));
+    });
+  }
+  refreshChatsBadge();
+}
+
+sideSwitch?.addEventListener('click', (e) => {
+  const btn = e.target.closest?.('[data-nav-scope]');
+  if (!btn) return;
+  const next = btn.getAttribute('data-nav-scope');
+  if (!next || next === navScope || !(next in NAV_SCOPES)) return;
+  navScope = next;
+  paintNav(currentNavId, navScope);
+});
+
+function renderNav(activeId) {
+  currentNavId = activeId;
+  navScope = scopeOfRoute(activeId);
+  paintNav(activeId, navScope);
   paintHeadWhere(activeId);
   syncTabbar(activeId);
   syncHeadNav(activeId);
-  refreshChatsBadge();
 }
 
 /*

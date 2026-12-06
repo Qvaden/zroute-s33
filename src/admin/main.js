@@ -107,6 +107,7 @@ import {
   saveDraft,
   dropDraft,
   draftSavedAt,
+  pruneAllianceFromDrafts,
   getEventsDraft,
   saveEventsDraft,
   dropEventsDraft,
@@ -286,7 +287,9 @@ function render() {
     const week = pickWeek(param);
 
     view.weekId = week?.id ?? null;
-    view.marks = week ? getDraft(week.id) ?? marksFromRaw(view.raw, week.id) : {};
+    view.marks = week
+      ? sanitizeWeekMarks(view.raw, week.id, getDraft(week.id)) ?? marksFromRaw(view.raw, week.id)
+      : {};
     view.draftSaved = week ? draftSavedAt(week.id) : null;
     view.canPush = mayEdit();
   }
@@ -327,6 +330,11 @@ function render() {
   }
   if (screen.id === 'promocodes') loadPromoScreen();
 
+  const alliancesDraftList = getAlliancesDraft();
+  const alliancesDraft = Boolean(
+    alliancesDraftList && alliancesDiff(view.raw, alliancesDraftList).total > 0
+  );
+
   root.innerHTML = renderShell({
     screens: visibleScreens(),
     activeId: screen.id,
@@ -347,6 +355,7 @@ function render() {
     server: view.server,
     weekIds: view.data.weeks.map((w) => w.id),
     theme: adminTheme,
+    alliancesDraft,
   });
 
   /*
@@ -637,6 +646,23 @@ function paintProgress() {
   }
 }
 
+/** Убирает из черновика недели отметки альянсов, которых уже нет в данных. */
+function sanitizeWeekMarks(raw, weekId, draftMarks) {
+  if (!draftMarks) return null;
+  const known = new Set((raw?.alliances ?? []).map((a) => String(a.id)));
+  const cleaned = {};
+  let removed = false;
+  for (const [id, outcome] of Object.entries(draftMarks)) {
+    if (known.has(String(id))) {
+      cleaned[id] = outcome;
+    } else {
+      removed = true;
+    }
+  }
+  if (removed) saveDraft(weekId, cleaned);
+  return cleaned;
+}
+
 /** Нажатие по П или Х. Повторное нажатие снимает отметку. */
 function toggleMark(cell, mark) {
   const allianceId = cell.dataset.cell;
@@ -646,7 +672,13 @@ function toggleMark(cell, mark) {
   if (view.marks[allianceId] === null) delete view.marks[allianceId];
 
   saveDraft(view.weekId, view.marks);
-  paintCell(allianceId);
+  const removedGone = !(allianceId in view.marks)
+    && view.data?.alliances?.some((a) => a.id === allianceId && !a.active);
+  if (removedGone) {
+    cell.remove();
+  } else {
+    paintCell(allianceId);
+  }
   paintProgress();
   /*
     Фильтр обновляем после каждой отметки, а не только по нажатию на него:
@@ -1242,11 +1274,26 @@ function showAlliancesResult(html, kind) {
 
 /** Публикация альянсов — тот же путь, что у недели и хронологии: проверка, версия, коммит. */
 async function publishAlliances() {
+  const beforeById = new Map((view.raw?.alliances ?? []).map((a) => [String(a.id), a]));
+  const afterById = new Map((view.alliances ?? []).map((a) => [String(a.id), a]));
+  const removedIds = [...beforeById.keys()].filter((id) => !afterById.has(id));
+  const deactivatedIds = [...afterById.values()]
+    .filter((a) => a.active === false && beforeById.get(String(a.id))?.active !== false)
+    .map((a) => String(a.id));
+  const rawSnapshot = view.raw;
+
   await publishDataset({
     candidate: applyAlliances(view.raw, view.alliances),
     resultBox: '[data-alliances-result]',
     button: root.querySelector('[data-alliances-publish]'),
     onDone: () => {
+      if (removedIds.length) pruneAllianceFromDrafts(removedIds);
+      if (deactivatedIds.length) {
+        pruneAllianceFromDrafts(
+          deactivatedIds,
+          (weekId, allianceId) => !(allianceId in marksFromRaw(rawSnapshot, weekId))
+        );
+      }
       dropAlliancesDraft();
       view.alliances = null;
       view.allianceDraft = null;

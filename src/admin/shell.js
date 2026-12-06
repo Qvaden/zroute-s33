@@ -29,7 +29,7 @@ import { draftWeekIds } from './draft.js';
  */
 export function renderShell({
   screens, activeId, inner, login = '', role = '', canPush = true, weekIds,
-  server = null, theme = 'dark',
+  server = null, theme = 'dark', alliancesDraft = false,
 }) {
   /*
     Значок незаконченного ввода виден с любого экрана. Черновик живёт
@@ -70,6 +70,12 @@ export function renderShell({
                       ? 'черновик'
                       : plural(drafts.length, 'черновик', 'черновика', 'черновиков')
                   }</a>`
+            : ''
+        }
+        ${
+          alliancesDraft
+            ? `<a href="#/alliances" class="adm-badge adm-badge--draft"
+                  title="Неопубликованные изменения в списке альянсов">альянсы</a>`
             : ''
         }
         <button type="button" class="adm-btn adm-theme-toggle" data-admin-theme

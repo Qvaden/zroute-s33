@@ -19130,10 +19130,11 @@ console.log('\nAX. Полоса разделов и подвал');
     titles.every((t) => shown.some((r) => groupOf(r.id) === t))
       && shown.every((r) => titles.includes(groupOf(r.id))),
     shown.map((r) => `${r.id}→${groupOf(r.id) ?? 'нет'}`).join(' '));
-  check('меню собирается обходом названий групп, а не одним плоским списком',
-    /nav\.innerHTML = NAV_TITLES\.map\(/.test(mainJs));
+  check('меню собирается обходом названий групп выбранного контура, а не одним плоским списком',
+    /const groups = NAV_TITLES\.filter\(\(t\) => allowed\.includes\(t\)\);/.test(mainJs)
+      && /nav\.innerHTML = groups\.map\(/.test(mainJs));
   check('заголовок группы рисуется только вместе со своими вкладками',
-    /NAV_TITLES\.map\([\s\S]{0,260}?class="nav__group">\$\{title\}<\/span>\$\{[\s\S]{0,120}?r\.group === title\)\.map\(link\)/
+    /groups\.map\([\s\S]{0,260}?class="nav__group">\$\{title\}<\/span>\$\{[\s\S]{0,120}?r\.group === title\)\.map\(link\)/
       .test(mainJs));
 
   /*
@@ -19171,8 +19172,9 @@ console.log('\nAX. Полоса разделов и подвал');
   */
   check('смена раздела подсвечивает клетку полосы',
     /function syncTabbar\(activeId\)/.test(mainJs)
-      && /function renderNav[\s\S]{0,2600}?\bnav\.innerHTML[\s\S]{0,600}?syncTabbar\(activeId\);/.test(mainJs),
-    'renderNav не вызывает syncTabbar');
+      && /function paintNav[\s\S]{0,2600}?\bnav\.innerHTML/.test(mainJs)
+      && /function renderNav[\s\S]{0,600}?paintNav\(activeId, navScope\);[\s\S]{0,600}?syncTabbar\(activeId\);/.test(mainJs),
+    'renderNav не вызывает paintNav и syncTabbar');
   check('клетка говорит диктору, где человек, а не только красится',
     /cell\.classList\.toggle\('is-active', on\)/.test(mainJs)
       && /cell\.setAttribute\('aria-current', 'page'\)/.test(mainJs));
@@ -22157,6 +22159,75 @@ console.log('\nBP. Подсказка ников видна и на коротк
     /\.chat-list:has\(\.chat-dm\)/.test(css)
       && /\.chat-list:has\(\.chat-create\)/.test(css)
       && /overflow-y: auto;/.test((css.match(/\.chat-list:has\(\.chat-dm\)[\s\S]{0,120}?\}/) || [''])[0]));
+}
+
+console.log('\nBQ. Двойное меню и защита черновиков альянсов');
+{
+  const { readFile } = await import('node:fs/promises');
+  const { renderWeek } = await import('../src/admin/screens/week.js');
+  const { renderShell } = await import('../src/admin/shell.js');
+  const indexHtml = await readFile('index.html', 'utf8');
+  const mainJs = await readFile('src/main.js', 'utf8');
+  const routesStart = mainJs.indexOf('const ROUTES = [');
+  const routesBlock = mainJs.slice(routesStart, mainJs.indexOf('\n];', routesStart));
+  const shown = [...routesBlock.matchAll(/id: '([a-z]+)', label: '([^']+)'/g)]
+    .filter(([, id]) => !new RegExp(`id: '${id}'[^}]*hidden: true`).test(routesBlock))
+    .map((m) => ({ id: m[1], label: m[2] }));
+  const groupOf = (id) => (new RegExp(`id: '${id}'[^}]*?group: '([^']+)'`).exec(routesBlock) || [])[1] || null;
+
+  check('в разметке сайдбара есть переключатель #side-switch с контурами forum и server',
+    /id="side-switch"/.test(indexHtml)
+      && /data-nav-scope="forum"/.test(indexHtml)
+      && /data-nav-scope="server"/.test(indexHtml));
+
+  const scopesMatch = /const NAV_SCOPES = \{([\s\S]*?)\};/.exec(mainJs);
+  const scopesBody = scopesMatch ? scopesMatch[1] : '';
+  check('контур server содержит только группу Сервер, а forum — Справка и Общение',
+    /forum:\s*\['Справка',\s*'Общение'\]/.test(scopesBody)
+      && /server:\s*\['Сервер'\]/.test(scopesBody));
+
+  const serverRoutes = shown.filter((r) => groupOf(r.id) === 'Сервер').map((r) => r.id);
+  check('в контуре 33 сервера ровно 4 раздела: home, quarter, ladder, timeline',
+    serverRoutes.length === 4
+      && ['home', 'quarter', 'ladder', 'timeline'].every((id) => serverRoutes.includes(id)),
+    serverRoutes.join(', '));
+
+  const weekData = {
+    alliances: [
+      { id: 'a01', tag: 'AAA', name: 'Active', color: '#d44949', active: true },
+      { id: 'a02', tag: 'OLD', name: 'Disbanded', color: '#e18651', active: false },
+    ],
+    weeks: [{ id: 'W1', number: 1, startDate: new Date('2026-07-06T00:00:00Z'), endDate: new Date('2026-07-12T00:00:00Z') }],
+    results: [],
+  };
+  const weekRaw = {
+    alliances: weekData.alliances.map((a) => ({ ...a })),
+    weeks: [{ id: 'W1', number: 1, startDate: '2026-07-06', endDate: '2026-07-12' }],
+    results: [],
+  };
+  const weekHtml = renderWeek({
+    data: weekData,
+    raw: weekRaw,
+    weekId: 'W1',
+    marks: { a01: 'win', a02: 'loss', a99: 'win' },
+    canPush: true,
+    draftSaved: null,
+  }, 'W1');
+  check('renderWeek игнорирует удалённые allianceId из черновика marks',
+    !weekHtml.includes('data-cell="a99"')
+      && /data-week-filled>2<\/span>\s*из\s*2/.test(weekHtml));
+  check('renderWeek помечает неактивный альянс классом adm-cell--gone',
+    weekHtml.includes('adm-cell--gone') && weekHtml.includes('распался'));
+
+  const shellHtml = renderShell({
+    screens: [{ id: 'overview', label: 'Обзор' }],
+    activeId: 'overview',
+    inner: '<p>тело</p>',
+    server: 33,
+    alliancesDraft: true,
+  });
+  check('renderShell выводит бейдж черновика альянсов при alliancesDraft: true',
+    /href="#\/alliances"[^>]*adm-badge--draft/.test(shellHtml));
 }
 
 /* ── Итог запуска ────────────────────────────────────────────────────────────

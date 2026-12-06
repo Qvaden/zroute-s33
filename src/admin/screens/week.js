@@ -58,7 +58,11 @@ export function renderWeek(view, param) {
     Для любой другой показываем то, что лежит в данных, — иначе отметки
     из черновика утекли бы на чужую неделю.
   */
-  const current = selected.id === view.weekId && marks ? marks : marksFromRaw(raw, selected.id);
+  const rawCurrent = selected.id === view.weekId && marks ? marks : marksFromRaw(raw, selected.id);
+  const validIds = new Set(data.alliances.map((a) => a.id));
+  const current = Object.fromEntries(
+    Object.entries(rawCurrent ?? {}).filter(([id]) => validIds.has(id))
+  );
 
   // Порядок как в игре у людей в голове: сначала действующие альянсы, по тегу.
   const alliances = [...data.alliances]
@@ -87,10 +91,10 @@ export function renderWeek(view, param) {
     .map((a) => {
       const outcome = current[a.id] ?? null;
       const state = outcome ?? 'empty';
-      return `<div class="adm-cell adm-cell--${state}" data-cell="${esc(a.id)}"
+      return `<div class="adm-cell adm-cell--${state}${a.active ? '' : ' adm-cell--gone'}" data-cell="${esc(a.id)}"
                    data-cell-find="${esc(`${a.tag} ${a.name}`.toLowerCase())}"
                    style="--tag-color:${esc(tagColor(a.color))}">
-          <span class="adm-cell__tag">${esc(a.tag)}</span>
+          <span class="adm-cell__tag">${esc(a.tag)}${a.active ? '' : ' <span class="adm-cell__gone">распался</span>'}</span>
           <span class="adm-cell__name">${esc(a.name)}</span>
           <div class="adm-marks">
             <button type="button" class="adm-mark adm-mark--win ${outcome === 'win' ? 'is-on' : ''}"

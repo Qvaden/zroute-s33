@@ -147,6 +147,40 @@ export function draftWeekIds() {
   return Object.keys(loadBuckets()[current()] ?? {});
 }
 
+/**
+ * Убирает отметки удалённых или деактивированных альянсов из черновиков недель.
+ *
+ * @param {string[]} allianceIds
+ * @param {(weekId: string, allianceId: string) => boolean} [shouldDrop]
+ */
+export function pruneAllianceFromDrafts(allianceIds, shouldDrop) {
+  const ids = new Set((allianceIds ?? []).map(String));
+  if (!ids.size) return false;
+
+  const buckets = loadBuckets();
+  const weeks = buckets[current()];
+  if (!weeks || typeof weeks !== 'object') return false;
+
+  let changed = false;
+  for (const [weekId, entry] of Object.entries(weeks)) {
+    if (!entry || typeof entry.marks !== 'object' || !entry.marks) continue;
+    let weekChanged = false;
+    for (const allianceId of Object.keys(entry.marks)) {
+      if (!ids.has(String(allianceId))) continue;
+      if (shouldDrop && !shouldDrop(weekId, String(allianceId))) continue;
+      delete entry.marks[allianceId];
+      weekChanged = true;
+      changed = true;
+    }
+    if (weekChanged) {
+      entry.savedAt = new Date().toISOString();
+    }
+  }
+
+  if (changed) writeBuckets(buckets);
+  return changed;
+}
+
 /* ── Черновики списков (хронология, альянсы, тексты) ───────────────────────── */
 
 /**

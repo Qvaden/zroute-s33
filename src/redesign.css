@@ -233,9 +233,43 @@ html .brand--side{
   border-bottom: 1px solid var(--line);
 }
 
+html .side-switch{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  margin-top: 14px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  background: var(--surface);
+}
+
+html .side-switch__btn{
+  min-height: 30px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--dim);
+  font: 500 12px/1.2 Inter, sans-serif;
+  cursor: pointer;
+  transition: color 160ms ease, background 160ms ease;
+}
+
+html .side-switch__btn:hover{
+  color: var(--text);
+}
+
+html .side-switch__btn.is-active{
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
 html .side .nav{
   gap: 2px;
-  margin-top: 18px;
+  margin-top: 14px;
 }
 
 html .side .nav__link{
@@ -360,6 +394,35 @@ html body{ padding-left: 240px; }
   примечания — ниже края читаемости, который держит сам проект.
 */
 @media (max-width: 1039px) {
+html .side-switch{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  margin: 0 var(--s-2) var(--s-2);
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  background: var(--surface);
+}
+
+html .side-switch__btn{
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--dim);
+  font: 500 var(--fs-meta)/1.2 Inter, sans-serif;
+  cursor: pointer;
+}
+
+html .side-switch__btn.is-active{
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
 html .side .nav{
   gap: var(--s-hair);
   margin-top: 0;
