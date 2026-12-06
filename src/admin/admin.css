@@ -408,6 +408,10 @@
 .adm-cell[hidden] { display: none; }
 .adm-cell__tag {
   grid-area: tag;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 var(--s-fine);
   font-family: Unbounded, sans-serif;
   font-size: var(--fs-eyebrow);
   font-weight: 700;
@@ -434,7 +438,7 @@
   font-weight: 500;
   color: var(--mute);
   letter-spacing: .04em;
-  margin-left: var(--s-fine);
+  white-space: nowrap;
 }
 
 /*

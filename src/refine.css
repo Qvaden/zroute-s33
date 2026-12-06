@@ -2344,7 +2344,7 @@ body:has(.chat-layout) .site-foot { display: none; }
 */
 :root[data-theme="light"] .quart-page {
   --quart-ink: #ffffff;
-  --quart-quiet: #5a626e;
+  --quart-quiet: #5b554b;
   --quart-head: #1e2126;
   --quart-body: #4b525d;
   --quart-plate: #fbfbfd;
@@ -2439,7 +2439,7 @@ body:has(.chat-layout) .site-foot { display: none; }
 :root[data-theme="light"] .forum-field select,
 :root[data-theme="light"] .adm-field select,
 :root[data-theme="light"] .adm-form .adm-field select {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' stroke='%234b525d' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' stroke='%234d4840' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 /* ── Проверка ников ──────────────────────────────────────────────────────────

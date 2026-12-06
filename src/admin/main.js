@@ -617,9 +617,11 @@ function paintProgress() {
   const pct = total ? Math.round((values.length / total) * 100) : 0;
 
   const filled = form.querySelector('[data-week-filled]');
+  const totalEl = form.querySelector('[data-week-total]');
   const pctEl = form.querySelector('[data-week-pct]');
   const bar = form.querySelector('[data-week-bar]');
   if (filled) filled.textContent = String(values.length);
+  if (totalEl) totalEl.textContent = String(total);
   if (pctEl) pctEl.textContent = String(pct);
   if (bar) bar.style.width = `${pct}%`;
 
@@ -659,7 +661,10 @@ function sanitizeWeekMarks(raw, weekId, draftMarks) {
       removed = true;
     }
   }
-  if (removed) saveDraft(weekId, cleaned);
+  if (removed) {
+    if (diffMarks(raw, weekId, cleaned).total === 0) dropDraft(weekId);
+    else saveDraft(weekId, cleaned);
+  }
   return cleaned;
 }
 
@@ -1287,11 +1292,13 @@ async function publishAlliances() {
     resultBox: '[data-alliances-result]',
     button: root.querySelector('[data-alliances-publish]'),
     onDone: () => {
-      if (removedIds.length) pruneAllianceFromDrafts(removedIds);
+      const isEmptyDraft = (weekId, marks) => diffMarks(rawSnapshot, weekId, marks).total === 0;
+      if (removedIds.length) pruneAllianceFromDrafts(removedIds, null, isEmptyDraft);
       if (deactivatedIds.length) {
         pruneAllianceFromDrafts(
           deactivatedIds,
-          (weekId, allianceId) => !(allianceId in marksFromRaw(rawSnapshot, weekId))
+          (weekId, allianceId) => !(allianceId in marksFromRaw(rawSnapshot, weekId)),
+          isEmptyDraft
         );
       }
       dropAlliancesDraft();

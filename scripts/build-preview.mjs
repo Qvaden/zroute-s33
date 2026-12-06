@@ -108,7 +108,11 @@ const NAV = [
 ];
 
 /* Заголовки групп в том порядке, в каком они стоят в меню на сайте. */
-const NAV_TITLES = ['Общение', 'Сервер', 'Справка'];
+const NAV_TITLES = ['Справка', 'Общение', 'Сервер'];
+const NAV_SCOPES = {
+  forum: ['Справка', 'Общение'],
+  server: ['Сервер'],
+};
 
 /*
   НИЖНИЙ РЯД: ЧЕТЫРЕ РАЗДЕЛА И «ЕЩЁ» — Те же, что в index.html, и связаны
@@ -245,10 +249,14 @@ ${inksCss}
     <span class="brand__num">33</span>
     <span class="brand__text"><b>Сервер 33</b><small>Z Route: Redemption</small></span>
   </a>
+  <div class="side-switch" id="side-switch" role="tablist" aria-label="Раздел меню">
+    <button type="button" class="side-switch__btn${NAV.find((p) => p.id === startNavId)?.group === 'Сервер' ? '' : ' is-active'}" role="tab" data-nav-scope="forum" aria-selected="${NAV.find((p) => p.id === startNavId)?.group === 'Сервер' ? 'false' : 'true'}">Форум</button>
+    <button type="button" class="side-switch__btn${NAV.find((p) => p.id === startNavId)?.group === 'Сервер' ? ' is-active' : ''}" role="tab" data-nav-scope="server" aria-selected="${NAV.find((p) => p.id === startNavId)?.group === 'Сервер' ? 'true' : 'false'}">33 сервер</button>
+  </div>
   <nav class="nav" id="nav">
-    ${NAV_TITLES.map((title) => `<span class="nav__group">${title}</span>${
+    ${NAV_TITLES.map((title) => `<span class="nav__group" data-nav-group="${title}">${title}</span>${
       NAV.filter((p) => !p.hidden && p.group === title)
-        .map((p) => `<a href="#" class="nav__link${p.id === startNavId ? ' is-active' : ''}" data-go="${p.id}">${p.label}</a>`).join('')
+        .map((p) => `<a href="#" class="nav__link${p.id === startNavId ? ' is-active' : ''}" data-go="${p.id}" data-group="${p.group}">${p.label}</a>`).join('')
     }`).join('\n    ')}
   </nav>
   <div class="side__foot"><span class="side__note">Собранная копия сайта</span></div>
@@ -283,6 +291,34 @@ ${TABBAR.map((t) => `  <a class="tabbar__link${t.id === startNavId ? ' is-active
   var veil = document.getElementById('side-veil');
   var side = document.getElementById('side');
   var where = document.getElementById('head-where');
+  var sideSwitch = document.getElementById('side-switch');
+  var NAV_SCOPES = ${JSON.stringify(NAV_SCOPES)};
+  var ROUTE_SCOPE = ${JSON.stringify(Object.fromEntries(NAV.map((p) => [p.navAs || p.id, p.group === 'Сервер' ? 'server' : 'forum'])))};
+  function applyScope(scope) {
+    var allowed = NAV_SCOPES[scope] || NAV_SCOPES.forum;
+    if (sideSwitch) {
+      sideSwitch.querySelectorAll('[data-nav-scope]').forEach(function (b) {
+        var on = b.getAttribute('data-nav-scope') === scope;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-selected', String(on));
+      });
+    }
+    if (side) {
+      side.querySelectorAll('[data-nav-group]').forEach(function (g) {
+        g.hidden = allowed.indexOf(g.getAttribute('data-nav-group')) === -1;
+      });
+      side.querySelectorAll('.nav__link[data-group]').forEach(function (a) {
+        a.hidden = allowed.indexOf(a.getAttribute('data-group')) === -1;
+      });
+    }
+  }
+  if (sideSwitch) sideSwitch.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-nav-scope]');
+    if (btn) applyScope(btn.getAttribute('data-nav-scope'));
+  });
+  applyScope(ROUTE_SCOPE[${JSON.stringify(startNavId)}] || 'forum');
+  window.__applyScope = applyScope;
+  window.__routeScope = ROUTE_SCOPE;
   /* Раздел → зачем он: те же подписи, что в меню, чтобы «где я» и список
      не говорили о одной странице по-разному. */
   var TAGS = ${JSON.stringify(Object.fromEntries(NAV.map((p) => [p.navAs || p.id, [p.label, p.tag || '']])))};
@@ -380,6 +416,9 @@ document.addEventListener('click', function (e) {
     else a.removeAttribute('aria-current');
   });
   if (window.__setWhere) window.__setWhere(navId);
+  if (window.__applyScope && window.__routeScope) {
+    window.__applyScope(window.__routeScope[navId] || 'forum');
+  }
 
   window.scrollTo(0, 0);
 });

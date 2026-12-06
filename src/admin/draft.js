@@ -152,8 +152,9 @@ export function draftWeekIds() {
  *
  * @param {string[]} allianceIds
  * @param {(weekId: string, allianceId: string) => boolean} [shouldDrop]
+ * @param {(weekId: string, marks: Record<string, string>) => boolean} [isRedundant]
  */
-export function pruneAllianceFromDrafts(allianceIds, shouldDrop) {
+export function pruneAllianceFromDrafts(allianceIds, shouldDrop, isRedundant) {
   const ids = new Set((allianceIds ?? []).map(String));
   if (!ids.size) return false;
 
@@ -173,7 +174,11 @@ export function pruneAllianceFromDrafts(allianceIds, shouldDrop) {
       changed = true;
     }
     if (weekChanged) {
-      entry.savedAt = new Date().toISOString();
+      if (isRedundant && isRedundant(weekId, entry.marks)) {
+        delete weeks[weekId];
+      } else {
+        entry.savedAt = new Date().toISOString();
+      }
     }
   }
 

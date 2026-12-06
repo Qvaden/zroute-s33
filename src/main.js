@@ -489,6 +489,18 @@ sideSwitch?.addEventListener('click', (e) => {
   paintNav(currentNavId, navScope);
 });
 
+sideSwitch?.addEventListener('keydown', (e) => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const order = Object.keys(NAV_SCOPES);
+  const idx = order.indexOf(navScope);
+  if (idx < 0) return;
+  e.preventDefault();
+  const next = order[(idx + (e.key === 'ArrowRight' ? 1 : order.length - 1)) % order.length];
+  navScope = next;
+  paintNav(currentNavId, navScope);
+  sideSwitch.querySelector(`[data-nav-scope="${next}"]`)?.focus();
+});
+
 function renderNav(activeId) {
   currentNavId = activeId;
   navScope = scopeOfRoute(activeId);
@@ -633,6 +645,13 @@ function setSideOpen(open) {
     (полоса гаснет на широком экране), список закрывает его же кнопка
     «Закрыть» — возврата не требуется, фокус и так внутри.
   */
+  if (open) {
+    const expected = scopeOfRoute(currentNavId);
+    if (navScope !== expected) {
+      navScope = expected;
+      paintNav(currentNavId, navScope);
+    }
+  }
   if (open) {
     void side?.offsetHeight;
     side?.querySelector('.nav__link')?.focus({ preventScroll: true });

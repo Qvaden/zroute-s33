@@ -22215,7 +22215,7 @@ console.log('\nBQ. Двойное меню и защита черновиков 
   }, 'W1');
   check('renderWeek игнорирует удалённые allianceId из черновика marks',
     !weekHtml.includes('data-cell="a99"')
-      && /data-week-filled>2<\/span>\s*из\s*2/.test(weekHtml));
+      && /data-week-filled>2<\/span>\s*из\s*<span data-week-total>2<\/span>/.test(weekHtml));
   check('renderWeek помечает неактивный альянс классом adm-cell--gone',
     weekHtml.includes('adm-cell--gone') && weekHtml.includes('распался'));
 
@@ -22228,6 +22228,18 @@ console.log('\nBQ. Двойное меню и защита черновиков 
   });
   check('renderShell выводит бейдж черновика альянсов при alliancesDraft: true',
     /href="#\/alliances"[^>]*adm-badge--draft/.test(shellHtml));
+
+  const redesignCss = await readFile('src/redesign.css', 'utf8');
+  check('в src/redesign.css нет несуществующего токена --surface-2',
+    !/var\(--surface-2\)/.test(redesignCss));
+
+  const adminMainJs = await readFile('src/admin/main.js', 'utf8');
+  check('renderWeek выводит data-week-total и paintProgress обновляет его',
+    weekHtml.includes('data-week-total')
+      && /querySelector\('\[data-week-total\]'\)/.test(adminMainJs));
+
+  check('переключатель #side-switch поддерживает клавиатурные стрелки ArrowLeft/ArrowRight',
+    /sideSwitch\?\.addEventListener\('keydown'[\s\S]{0,200}ArrowLeft[\s\S]{0,200}ArrowRight/.test(mainJs));
 }
 
 /* ── Итог запуска ────────────────────────────────────────────────────────────

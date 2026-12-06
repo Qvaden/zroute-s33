@@ -128,7 +128,7 @@ export function renderWeek(view, param) {
 
     <section class="panel" data-week-form data-week-id="${esc(selected.id)}">
       <header class="panel__head adm-head-row">
-        <h2>Внесено <span data-week-filled>${filled}</span> из ${total}</h2>
+        <h2>Внесено <span data-week-filled>${filled}</span> из <span data-week-total>${total}</span></h2>
         <span class="muted"><span data-week-pct>${pct}</span>%</span>
       </header>
       <div class="adm-progress"><i data-week-bar style="width:${pct}%"></i></div>
