@@ -1000,9 +1000,13 @@ function setupMobileScrollReveal() {
       entry.target.classList.add('is-scroll-visible');
       observer.unobserve(entry.target);
     }
-  }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+  }, { threshold: 0, rootMargin: '0px 0px 40px 0px' });
 
+  const maxRevealHeight = window.innerHeight * 0.85;
   revealables.forEach((element, index) => {
+    if (element.matches('.hb-page, .guides-page') || element.getBoundingClientRect().height > maxRevealHeight) {
+      return;
+    }
     element.classList.add('scroll-reveal');
     element.style.setProperty('--scroll-delay', `${Math.min(index * 38, 220)}ms`);
     scrollRevealObserver.observe(element);

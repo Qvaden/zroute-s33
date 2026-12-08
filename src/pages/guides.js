@@ -158,6 +158,10 @@ function renderList(s) {
         <h1>Гайды</h1>
         <p class="muted">Стратегии, советы для новичков и разбор боёв — пишут участники.</p>
       </header>
+      <div class="guides-jump" role="navigation" aria-label="Быстрый переход по разделам">
+        <button type="button" class="guides-jump__btn is-active" data-guides-jump="community">Гайды участников <span>${all.length}</span></button>
+        <button type="button" class="guides-jump__btn" data-guides-jump="handbook">Справочник игры <span>${HANDBOOK_COUNT.guides}</span></button>
+      </div>
       <div class="guide-cats" role="group" aria-label="Раздел гайда">${chips}${mineChip}</div>
       <label class="guide-search">
         <svg viewBox="0 0 24 24" aria-hidden="true">

@@ -75,7 +75,7 @@ export function renderShell({
         ${
           alliancesDraft
             ? `<a href="#/alliances" class="adm-badge adm-badge--draft"
-                  title="Неопубликованные изменения в списке альянсов">альянсы</a>`
+                  title="Неопубликованные изменения в списке альянсов">альянсы · черновик</a>`
             : ''
         }
         <button type="button" class="adm-btn adm-theme-toggle" data-admin-theme

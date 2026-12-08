@@ -205,19 +205,82 @@ function tokenPattern(token) {
 /* ── Куски разметки ────────────────────────────────────────────────────── */
 
 /** Хлебные крошки: путь от корня до открытого узла, каждое звено — ссылка. */
-function breadcrumbs(node) {
+function nodeChain(node) {
   const chain = [];
   let cur = node;
   while (cur && !chain.includes(cur)) {
     chain.unshift(cur);
     cur = parentId.has(cur.id) ? byId.get(parentId.get(cur.id)) : null;
   }
-  const crumbs = chain.map((n, i) =>
-    i === chain.length - 1
-      ? `<span aria-current="page">${esc(n.title)}</span>`
-      : `<a href="#/handbook/${esc(n.id)}">${esc(n.title)}</a>`
-  );
+  return chain;
+}
+
+function breadcrumbs(node) {
+  const chain = nodeChain(node);
+  const crumbs = [
+    '<a href="#/guides">Все разделы</a>',
+    ...chain.map((n, i) =>
+      i === chain.length - 1
+        ? `<span aria-current="page">${esc(n.title)}</span>`
+        : `<a href="#/handbook/${esc(n.id)}">${esc(n.title)}</a>`
+    ),
+  ];
   return `<nav class="hb-crumbs" aria-label="Путь по разделам">${crumbs.join('<span aria-hidden="true">/</span>')}</nav>`;
+}
+
+/** Сквозной компактный навигатор по корням, подразделам и листам дерева. */
+function sectionNav(node) {
+  const chain = nodeChain(node);
+  const activeRoot = chain[0] || node;
+  const activeL2 = chain[1] || null;
+
+  const rootLinks = ROOTS
+    .map((id) => {
+      const r = byId.get(id);
+      const on = id === activeRoot.id;
+      return `<a class="hb-pill${on ? ' is-active' : ''}" href="#/handbook/${esc(id)}"${on ? ' aria-current="true"' : ''}>${esc(r.title)}</a>`;
+    })
+    .join('');
+
+  const subIds = (activeRoot.children || []).filter((id) => byId.has(id));
+  const subBar = subIds.length
+    ? `<div class="hb-bar hb-bar--sub">${subIds
+        .map((id) => {
+          const child = byId.get(id);
+          const on = id === node.id || id === activeL2?.id;
+          return `<a class="hb-pill${on ? ' is-active' : ''}" href="#/handbook/${esc(id)}"${id === node.id ? ' aria-current="true"' : ''}>${esc(child.title)}</a>`;
+        })
+        .join('')}</div>`
+    : '';
+
+  const leafIds = activeL2 ? (activeL2.children || []).filter((id) => byId.has(id)) : [];
+  const leafBar = leafIds.length
+    ? `<div class="hb-bar hb-bar--leaf">${leafIds
+        .map((id) => {
+          const leaf = byId.get(id);
+          const on = id === node.id;
+          return `<a class="hb-pill${on ? ' is-active' : ''}" href="#/handbook/${esc(id)}"${on ? ' aria-current="true"' : ''}>${esc(leaf.title)}</a>`;
+        })
+        .join('')}</div>`
+    : '';
+
+  return `<nav class="hb-nav" aria-label="Навигация по разделам справочника"><div class="hb-bar hb-bar--roots">${rootLinks}</div>${subBar}${leafBar}</nav>`;
+}
+
+/** Пейджер по соседним узлам в том же разделе. */
+function siblingPager(node, parent) {
+  const list = (parent ? parent.children : []).filter((id) => byId.has(id));
+  if (list.length < 2) return '';
+  const idx = list.indexOf(node.id);
+  if (idx < 0) return '';
+  const prev = idx > 0 ? byId.get(list[idx - 1]) : null;
+  const next = idx < list.length - 1 ? byId.get(list[idx + 1]) : null;
+  if (!prev && !next) return '';
+  return `<nav class="hb-pager" aria-label="Предыдущий и следующий гайд">${
+    prev ? `<a class="hb-pager__link hb-pager__prev" href="#/handbook/${esc(prev.id)}">← ${esc(prev.title)}</a>` : '<span></span>'
+  }${
+    next ? `<a class="hb-pager__link hb-pager__next" href="#/handbook/${esc(next.id)}">${esc(next.title)} →</a>` : ''
+  }</nav>`;
 }
 
 /** Плитки подразделов и гайдов внутри раздела. */
@@ -403,7 +466,11 @@ export function renderHandbook(state = {}) {
 
   return `
     <section class="panel hb-page hb-page--node">
-      ${breadcrumbs(node)}
+      <div class="hb-topbar">
+        <a class="hb-back" href="${parent ? `#/handbook/${esc(parent.id)}` : '#/guides'}">← ${parent ? esc(parent.title) : 'К разделам'}</a>
+        ${breadcrumbs(node)}
+      </div>
+      ${sectionNav(node)}
       <header class="panel__head">
         <span class="eyebrow">${node.children.length ? 'Раздел справочника' : 'Официальный гайд'}</span>
         <h1>${esc(heading)}</h1>
@@ -411,6 +478,8 @@ export function renderHandbook(state = {}) {
 
       ${childTiles(node)}
       ${node.blocks.length ? `<div class="hb-guide">${node.blocks.map((b) => blockHtml(b)).join('')}</div>` : ''}
+
+      ${siblingPager(node, parent)}
 
       ${siblings.length
         ? `<nav class="hb-siblings" aria-label="Другие гайды раздела">

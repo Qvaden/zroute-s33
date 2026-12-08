@@ -331,9 +331,9 @@ function render() {
   if (screen.id === 'promocodes') loadPromoScreen();
 
   const alliancesDraftList = getAlliancesDraft();
-  const alliancesDraft = Boolean(
-    alliancesDraftList && alliancesDiff(view.raw, alliancesDraftList).total > 0
-  );
+  const alliancesPendingDiff = alliancesDraftList ? alliancesDiff(view.raw, alliancesDraftList) : null;
+  view.alliancesPendingDiff = alliancesPendingDiff?.total > 0 ? alliancesPendingDiff : null;
+  const alliancesDraft = Boolean(view.alliancesPendingDiff);
 
   root.innerHTML = renderShell({
     screens: visibleScreens(),
@@ -648,14 +648,17 @@ function paintProgress() {
   }
 }
 
-/** Убирает из черновика недели отметки альянсов, которых уже нет в данных. */
+/** Убирает из черновика недели отметки альянсов, которых уже нет в данных, а также деактивированных без опубликованного результата. */
 function sanitizeWeekMarks(raw, weekId, draftMarks) {
   if (!draftMarks) return null;
-  const known = new Set((raw?.alliances ?? []).map((a) => String(a.id)));
+  const byId = new Map((raw?.alliances ?? []).map((a) => [String(a.id), a]));
+  const rawMarks = marksFromRaw(raw, weekId);
   const cleaned = {};
   let removed = false;
   for (const [id, outcome] of Object.entries(draftMarks)) {
-    if (known.has(String(id))) {
+    const key = String(id);
+    const ally = byId.get(key);
+    if (ally && (ally.active !== false || key in rawMarks)) {
       cleaned[id] = outcome;
     } else {
       removed = true;
@@ -1264,7 +1267,15 @@ function deleteAllianceFromList(id) {
 /** Деактивировать или вернуть в игру — безопасная альтернатива удалению. */
 function toggleAllianceActive(id) {
   if (!view.canPush) return;
-  view.alliances = view.alliances.map((a) => (a.id === id ? { ...a, active: !a.active } : a));
+  view.alliances = view.alliances.map((a) => {
+    if (a.id !== id) return a;
+    const nextActive = !a.active;
+    return {
+      ...a,
+      active: nextActive,
+      ...(nextActive ? { mergedInto: '' } : {}),
+    };
+  });
   saveAlliancesDraft(view.alliances);
   render();
 }
@@ -1277,10 +1288,11 @@ function showAlliancesResult(html, kind) {
   box.hidden = false;
 }
 
-/** Публикация альянсов — тот же путь, что у недели и хронологии: проверка, версия, коммит. */
-async function publishAlliances() {
+/** Общая публикация списка альянсов — со своего экрана или прямо из «Недели». */
+async function publishAlliancesList(list, { resultBox, button }) {
+  if (!list) return;
   const beforeById = new Map((view.raw?.alliances ?? []).map((a) => [String(a.id), a]));
-  const afterById = new Map((view.alliances ?? []).map((a) => [String(a.id), a]));
+  const afterById = new Map(list.map((a) => [String(a.id), a]));
   const removedIds = [...beforeById.keys()].filter((id) => !afterById.has(id));
   const deactivatedIds = [...afterById.values()]
     .filter((a) => a.active === false && beforeById.get(String(a.id))?.active !== false)
@@ -1288,9 +1300,9 @@ async function publishAlliances() {
   const rawSnapshot = view.raw;
 
   await publishDataset({
-    candidate: applyAlliances(view.raw, view.alliances),
-    resultBox: '[data-alliances-result]',
-    button: root.querySelector('[data-alliances-publish]'),
+    candidate: applyAlliances(view.raw, list),
+    resultBox,
+    button,
     onDone: () => {
       const isEmptyDraft = (weekId, marks) => diffMarks(rawSnapshot, weekId, marks).total === 0;
       if (removedIds.length) pruneAllianceFromDrafts(removedIds, null, isEmptyDraft);
@@ -1305,6 +1317,24 @@ async function publishAlliances() {
       view.alliances = null;
       view.allianceDraft = null;
     },
+  });
+}
+
+/** Публикация альянсов — тот же путь, что у недели и хронологии: проверка, версия, коммит. */
+async function publishAlliances(clickedButton) {
+  await publishAlliancesList(view.alliances, {
+    resultBox: '[data-alliances-result]',
+    button: clickedButton ?? root.querySelector('[data-alliances-publish]'),
+  });
+}
+
+/** Публикация черновика альянсов прямо со страницы «Неделя». */
+async function publishAlliancesFromWeek(clickedButton) {
+  const list = getAlliancesDraft();
+  if (!list) return;
+  await publishAlliancesList(list, {
+    resultBox: '[data-week-alliances-result]',
+    button: clickedButton,
   });
 }
 
@@ -2604,6 +2634,12 @@ document.addEventListener('click', async (e) => {
     return;
   }
 
+  const weekPubAlliancesBtn = e.target.closest('[data-week-publish-alliances]');
+  if (weekPubAlliancesBtn) {
+    publishAlliancesFromWeek(weekPubAlliancesBtn);
+    return;
+  }
+
   const mark = e.target.closest('[data-mark]');
   if (mark) {
     const cell = mark.closest('[data-cell]');
@@ -2754,9 +2790,11 @@ document.addEventListener('click', async (e) => {
 
   const allyActiveChoice = e.target.closest('[data-alliance-active-choice]');
   if (allyActiveChoice && view.allianceDraft) {
+    const nextActive = allyActiveChoice.dataset.allianceActiveChoice === 'true';
     view.allianceDraft = {
       ...view.allianceDraft,
-      active: allyActiveChoice.dataset.allianceActiveChoice === 'true',
+      active: nextActive,
+      ...(nextActive ? { mergedInto: '' } : {}),
     };
     render();
     return;
@@ -2780,8 +2818,9 @@ document.addEventListener('click', async (e) => {
     return;
   }
 
-  if (e.target.closest('[data-alliances-publish]')) {
-    publishAlliances();
+  const allyPublishBtn = e.target.closest('[data-alliances-publish]');
+  if (allyPublishBtn) {
+    publishAlliances(allyPublishBtn);
     return;
   }
 

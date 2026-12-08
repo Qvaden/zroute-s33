@@ -29,8 +29,8 @@
 <link rel="stylesheet" href="../../src/mobile.css?v=50">
 <link rel="stylesheet" href="../../src/controls.css?v=13">
 <link rel="stylesheet" href="../../src/refine.css?v=65">
-<link rel="stylesheet" href="../../src/handbook.css?v=17">
-<link rel="stylesheet" href="../../src/redesign.css?v=20">
+<link rel="stylesheet" href="../../src/handbook.css?v=19">
+<link rel="stylesheet" href="../../src/redesign.css?v=22">
 <link rel="stylesheet" href="../../src/promocodes.css?v=6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -107,7 +107,11 @@
   <nav class="hb-sitenav" aria-label="Разделы сайта"><a href="../" aria-current="page">Справочник</a><a href="../../#/forum">Форум</a><a href="../../#/guides">Гайды</a><a href="../../#/ladder">Рейтинг</a><a href="../../#/calendar">Календарь</a><a href="../../#/accounts">Аккаунты</a></nav>
 
     <section class="panel hb-page hb-page--node">
-      <nav class="hb-crumbs" aria-label="Путь по разделам"><a href="../menu_alliance/">🛡️ Альянс</a><span aria-hidden="true">/</span><span aria-current="page">📚 Разделы Альянса</span></nav>
+      <div class="hb-topbar">
+        <a class="hb-back" href="../menu_alliance/">← 🛡️ Альянс</a>
+        <nav class="hb-crumbs" aria-label="Путь по разделам"><a href="../">Все разделы</a><span aria-hidden="true">/</span><a href="../menu_alliance/">🛡️ Альянс</a><span aria-hidden="true">/</span><span aria-current="page">📚 Разделы Альянса</span></nav>
+      </div>
+      <nav class="hb-nav" aria-label="Навигация по разделам справочника"><div class="hb-bar hb-bar--roots"><a class="hb-pill" href="../menu_events/">📅 События</a><a class="hb-pill" href="../menu_heroes/">👥 Герои и отряды</a><a class="hb-pill" href="../menu_build/">🏗️ Строительство</a><a class="hb-pill" href="../menu_soldiers/">🪖 Солдаты</a><a class="hb-pill is-active" href="../menu_alliance/" aria-current="true">🛡️ Альянс</a><a class="hb-pill" href="../menu_novice/">💡 Новичку</a><a class="hb-pill" href="../menu_research/">🔬 Исследования</a><a class="hb-pill" href="../minister_roles/">🏛️ Должности министров</a></div><div class="hb-bar hb-bar--sub"><a class="hb-pill" href="../alliance_general_explanation/">📖 Общее разъяснение</a><a class="hb-pill is-active" href="../alliance_sections_explanation/" aria-current="true">📚 Разделы Альянса</a></div></nav>
       <header class="panel__head">
         <span class="eyebrow">Официальный гайд</span>
         <h1>Разделы альянса в Z Route: Redemption</h1>
@@ -255,6 +259,8 @@
         </picture>
         <figcaption><p>🏙️ Список городов</p></figcaption>
       </figure></div>
+
+      <nav class="hb-pager" aria-label="Предыдущий и следующий гайд"><a class="hb-pager__link hb-pager__prev" href="../alliance_general_explanation/">← 📖 Общее разъяснение</a></nav>
 
       <nav class="hb-siblings" aria-label="Другие гайды раздела">
              <h2 class="hb-siblings__head">Рядом в этом разделе</h2>

@@ -338,6 +338,18 @@ function wire() {
       return;
     }
 
+    const jumpBtn = t.closest('[data-guides-jump]');
+    if (jumpBtn) {
+      const target = jumpBtn.dataset.guidesJump === 'handbook'
+        ? host.querySelector('.guide-handbook')
+        : host.querySelector('.guide-cats');
+      for (const b of host.querySelectorAll('[data-guides-jump]')) {
+        b.classList.toggle('is-active', b === jumpBtn);
+      }
+      target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+
     const chip = t.closest('[data-guide-cat]');
     if (chip) {
       state.category = chip.dataset.guideCat;

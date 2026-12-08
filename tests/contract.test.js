@@ -22240,6 +22240,75 @@ console.log('\nBQ. Двойное меню и защита черновиков 
 
   check('переключатель #side-switch поддерживает клавиатурные стрелки ArrowLeft/ArrowRight',
     /sideSwitch\?\.addEventListener\('keydown'[\s\S]{0,200}ArrowLeft[\s\S]{0,200}ArrowRight/.test(mainJs));
+
+  const { renderAlliances } = await import('../src/admin/screens/alliances.js');
+  const allyHtml = renderAlliances({
+    raw: weekRaw,
+    data: weekData,
+    alliances: [
+      { id: 'a01', tag: 'AAA', name: 'Alpha', color: '#ff0000', active: false, note: '', mergedInto: '' },
+      { id: 'a02', tag: 'BBB', name: 'Beta', color: '#00ff00', active: true, note: '', mergedInto: '' },
+    ],
+    canPush: true,
+    alliancesSaved: null,
+  });
+  check('renderAlliances выводит верхнюю липкую панель публикации adm-publish--top',
+    allyHtml.includes('adm-publish--top') && allyHtml.includes('data-alliances-publish'));
+
+  const weekPendingHtml = renderWeek({
+    data: weekData,
+    raw: weekRaw,
+    weekId: 'W1',
+    marks: { a01: 'win' },
+    canPush: true,
+    draftSaved: null,
+    alliancesPendingDiff: { added: 0, changed: 2, removed: 0, total: 2 },
+  }, 'W1');
+  check('renderWeek при неопубликованных правках альянсов выводит предупреждение и кнопку публикации',
+    weekPendingHtml.includes('data-week-alliances-warn') && weekPendingHtml.includes('data-week-publish-alliances'));
+
+  check('sanitizeWeekMarks отфильтровывает неактивные альянсы без опубликованной отметки',
+    /function sanitizeWeekMarks[\s\S]{0,500}marksFromRaw\(raw,\s*weekId\)[\s\S]{0,300}ally\.active !== false \|\| key in rawMarks/.test(adminMainJs));
+
+  check('toggleAllianceActive сбрасывает mergedInto при активации альянса',
+    /function toggleAllianceActive[\s\S]{0,300}nextActive \? \{ mergedInto: '' \} : \{\}/.test(adminMainJs));
+}
+
+console.log('\nBR. Видимость длинных разделов справочника и навигация');
+{
+  const { readFile } = await import('node:fs/promises');
+  const mainSrc = await readFile('src/main.js', 'utf8');
+  const { renderHandbook } = await import('../src/pages/handbook.js');
+  const researchHtml = renderHandbook({ guideId: 'menu_research' });
+  const ministerHtml = renderHandbook({ guideId: 'minister_roles' });
+
+  const revealBody = mainSrc.slice(
+    mainSrc.indexOf('function setupMobileScrollReveal'),
+    mainSrc.indexOf('function setPageMeta')
+  );
+  check('setupMobileScrollReveal использует threshold: 0 и пропускает .hb-page / .guides-page и высокие панели',
+    /threshold:\s*0/.test(revealBody)
+      && revealBody.includes("element.matches('.hb-page, .guides-page')")
+      && /innerHeight\s*\*\s*0\.85/.test(revealBody));
+
+  check('renderHandbook для menu_research и minister_roles выводит кнопку .hb-back и контент .hb-guide с картинками',
+    researchHtml.includes('class="hb-back"') && researchHtml.includes('class="hb-guide"') && /<img\s/.test(researchHtml)
+      && ministerHtml.includes('class="hb-back"') && ministerHtml.includes('class="hb-guide"') && /<img\s/.test(ministerHtml));
+
+  const ambushHtml = renderHandbook({ guideId: 'alliance_ambush' });
+  const rootPills = (ambushHtml.match(/class="hb-pill(?:\s+is-active)?"/g) || []).length;
+  check('renderHandbook для узла глубины 3 выводит сквозной навигатор .hb-nav и пейджер .hb-pager',
+    ambushHtml.includes('class="hb-nav"')
+      && ambushHtml.includes('hb-bar--roots')
+      && ambushHtml.includes('hb-bar--sub')
+      && ambushHtml.includes('hb-bar--leaf')
+      && ambushHtml.includes('class="hb-pager"')
+      && rootPills >= 8);
+
+  const { renderGuides } = await import('../src/pages/guides.js');
+  const guidesHtml = renderGuides({ guides: [], requests: [], category: 'all', query: '', loading: false });
+  check('renderGuides выводит быстрый переключатель .guides-jump к справочнику',
+    guidesHtml.includes('class="guides-jump"') && guidesHtml.includes('data-guides-jump="handbook"'));
 }
 
 /* ── Итог запуска ────────────────────────────────────────────────────────────

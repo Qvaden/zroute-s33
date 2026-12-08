@@ -84,6 +84,24 @@ export function renderWeek(view, param) {
   const filter = view.weekFilter ?? {};
   const onlyEmpty = Boolean(filter.onlyEmpty);
   const emptyCount = alliances.filter((a) => !current[a.id]).length;
+  const pendingAlliances = view.alliancesPendingDiff;
+  const pendingBanner = pendingAlliances?.total
+    ? `<div class="adm-result adm-result--warn" data-week-alliances-warn>
+         <b>В разделе «Альянсы» есть неопубликованные изменения (${esc(
+           plural(pendingAlliances.total, 'правка', 'правки', 'правок')
+         )}).</b>
+         <p class="muted">Состав альянсов на этой неделе обновится только после их публикации.</p>
+         <div class="adm-actions">
+           ${
+             canPush
+               ? '<button type="button" class="adm-btn adm-btn--primary" data-week-publish-alliances>Опубликовать альянсы сейчас</button>'
+               : ''
+           }
+           <a class="adm-btn" href="#/alliances">Открыть «Альянсы»</a>
+         </div>
+         <div class="adm-result" data-week-alliances-result hidden></div>
+       </div>`
+    : '';
 
   const picker = renderPicker(weeks, selected);
 
@@ -139,6 +157,8 @@ export function renderWeek(view, param) {
           : `<p class="adm-warn">У вас нет права на запись, поэтому клетки не нажимаются.
                Исправления вносят редакторы сайта — право выдаёт владелец на вкладке «Игроки».</p>`
       }
+
+      ${pendingBanner}
 
       <div class="adm-filter">
         <input class="adm-filter__input" type="search" data-cell-query autocomplete="off"
