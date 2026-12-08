@@ -1058,7 +1058,7 @@ body.guide-color-modal-open{overflow:hidden}
 @media(max-width:600px){.adm-president-grid{grid-template-columns:1fr}.adm-field--wide,.adm-president-toggle{grid-column:auto}.adm-president-preview{align-items:flex-start;flex-wrap:wrap}.adm-president-preview>b{width:100%;margin-left:var(--s-4)}.adm-president-editor .adm-actions{display:grid;grid-template-columns:1fr}.adm-president-editor .adm-actions .adm-btn{width:100%;min-height:46px}}
 
 /* Компактные строки редактора хронологии */
-.adm-ev__summary{display:-webkit-box;overflow:hidden;margin:var(--s-fine) 0 0;color:var(--dim);font-size:var(--fs-small);line-height:1.4;-webkit-box-orient:vertical;-webkit-line-clamp:2}.adm-ev__full{display:none}.adm-publish--top{position:sticky;top:8px;z-index: var(--z-sticky);margin-bottom:var(--s-3);backdrop-filter:blur(12px)}
+.adm-ev__summary{display:-webkit-box;overflow:hidden;margin:var(--s-fine) 0 0;color:var(--dim);font-size:var(--fs-small);line-height:1.4;-webkit-box-orient:vertical;-webkit-line-clamp:2}.adm-ev__full{display:none}.adm-publish--top{position:static;margin:0 0 var(--s-3);padding:var(--s-2) var(--s-3);border:1px solid color-mix(in srgb, var(--accent) 28%, var(--line));border-radius:var(--r-lg)}
 @media(max-width:600px){.adm-publish--top .adm-publish__actions{display:grid;grid-template-columns:1fr 1fr;width:100%}.adm-publish--top .adm-publish__actions .adm-btn:first-child{grid-column:1/-1}.adm-ev__summary{font-size:var(--fs-text);line-height:1.45}.adm-ev__acts{flex-wrap:wrap}}
 
 /* ── Мобильная панель: поля, рамки и нажатия ─────────────────────────────── */
@@ -1143,7 +1143,6 @@ body.guide-color-modal-open{overflow:hidden}
   .adm-actions { display: grid; grid-template-columns: 1fr; gap: var(--s-1); width: 100%; }
   .adm-publish__actions .adm-btn,
   .adm-actions .adm-btn { width: 100%; min-height: 46px; font-size: var(--fs-text); }
-  .adm-publish--top { top: 6px; }
   .adm-publish--top .adm-publish__actions { grid-template-columns: 1fr 1fr; }
   .adm-publish--top .adm-publish__actions .adm-btn:first-child { grid-column: 1 / -1; }
   .adm-ev { gap: var(--s-1); padding: var(--s-2) 0; }
