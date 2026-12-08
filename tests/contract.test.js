@@ -15923,7 +15923,6 @@ console.log('\nAO. Раздел — страница');
     ['обновления', '../src/pages/updates.js', 'renderUpdates', {}],
     ['аккаунты', '../src/pages/accounts.js', 'renderAccounts', { accounts: [], posts: [] }],
     ['о проекте', '../src/pages/about.js', 'renderAbout', {}],
-    ['бот', '../src/pages/bot.js', 'renderBot', {}],
   ];
   for (const [name, file, fn, state] of pages) {
     const mod = await import(file);
@@ -22309,6 +22308,9 @@ console.log('\nBR. Видимость длинных разделов справ
   const guidesHtml = renderGuides({ guides: [], requests: [], category: 'all', query: '', loading: false });
   check('renderGuides выводит быстрый переключатель .guides-jump к справочнику',
     guidesHtml.includes('class="guides-jump"') && guidesHtml.includes('data-guides-jump="handbook"'));
+
+  check('маршрут bot (Бот в ТГ) удалён из ROUTES в src/main.js',
+    !/id:\s*'bot'/.test(mainSrc) && !mainSrc.includes('Бот в ТГ'));
 }
 
 /* ── Итог запуска ────────────────────────────────────────────────────────────

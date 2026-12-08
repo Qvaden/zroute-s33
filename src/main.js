@@ -15,7 +15,6 @@ import { renderLadder } from './pages/ladder.js';
 import { renderQuarter } from './pages/quarter-final.js';
 import { renderTimeline } from './pages/timeline.js';
 import { renderGuide } from './pages/guide.js';
-import { renderBot } from './pages/bot.js';
 import { renderAbout } from './pages/about.js';
 import { renderPromocodes, mountPromocodes } from './pages/promocodes.js';
 import { renderAlliance } from './pages/alliance.js';
@@ -198,11 +197,6 @@ const ROUTES = [
     title: 'Малым альянсам · Сервер 33',
     desc: 'Разбор для небольших альянсов: принципы, обязанности руководства и типичные ошибки.',
   },
-  {
-    id: 'bot', label: 'Бот в ТГ', group: 'Справка', tag: 'тексты игры в чате', render: renderBot,
-    title: 'Бот в Telegram · Z Route',
-    desc: 'Telegram-бот со справочником по игре: те же разделы и тексты, что на сайте, только прямо в чате.',
-   },
   {
     id: 'about', label: 'О проекте', group: 'Справка', tag: 'как это устроено', render: renderAbout,
     title: 'О проекте · Сервер 33',
@@ -422,7 +416,6 @@ const NAV_ICONS = {
   ladder: '<path d="M4 20h16M7 20v-6M12 20V5M17 20v-9"/>',
   timeline: '<path d="M5 4v16"/><path d="M5 8h9M5 13h13M5 18h6"/>',
   guide: '<path d="M12 3 4 7v5c0 4.4 3.4 8.5 8 9 4.6-.5 8-4.6 8-9V7Z"/><path d="M9 12l2 2 4-4"/>',
-   bot: '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M8.5 14h.01M15.5 14h.01M9 17h6"/>',
   promocodes: '<path d="M12 2a3 3 0 0 1 3 3v14a3 3 0 1 1-6 0V5a3 3 0 0 1 3-3zm-2 5a1 1 0 1 1 2 0 1 1 0 0 1-2 0zm4 0a1 1 0 1 1 2 0 1 1 0 0 1-2 0z"/>',
   about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
 };
@@ -992,7 +985,7 @@ function setupMobileScrollReveal() {
   if (!isTouch || !('IntersectionObserver' in window)) return;
 
   const revealables = app.querySelectorAll(
-    '.hero, .panel, .quart-hero, .quart-board, .achievements-panel, .tl__item, .lad__row, .card, .leader, .podium-card, .quart-card, .achievement, .bot-feature, .bot-launch, .bot-promise, .bot-final, .role-card'
+    '.hero, .panel, .quart-hero, .quart-board, .achievements-panel, .tl__item, .lad__row, .card, .leader, .podium-card, .quart-card, .achievement, .role-card'
   );
   scrollRevealObserver = new IntersectionObserver((entries, observer) => {
     for (const entry of entries) {
@@ -1372,8 +1365,6 @@ function render() {
           quarter: view.quarter,
           loadError: view.loadError,
         });
-      } else if (route.id === 'bot') {
-        app.innerHTML = route.render();
       } else {
         app.innerHTML = route.render(view);
       }
