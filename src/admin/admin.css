@@ -1059,7 +1059,7 @@ body.guide-color-modal-open{overflow:hidden}
 
 /* Компактные строки редактора хронологии */
 .adm-ev__summary{display:-webkit-box;overflow:hidden;margin:var(--s-fine) 0 0;color:var(--dim);font-size:var(--fs-small);line-height:1.4;-webkit-box-orient:vertical;-webkit-line-clamp:2}.adm-ev__full{display:none}.adm-publish--top{position:static;margin:0 0 var(--s-3);padding:var(--s-2) var(--s-3);border:1px solid color-mix(in srgb, var(--accent) 28%, var(--line));border-radius:var(--r-lg)}
-@media(max-width:600px){.adm-publish--top .adm-publish__actions{display:grid;grid-template-columns:1fr 1fr;width:100%}.adm-publish--top .adm-publish__actions .adm-btn:first-child{grid-column:1/-1}.adm-ev__summary{font-size:var(--fs-text);line-height:1.45}.adm-ev__acts{flex-wrap:wrap}}
+@media(max-width:600px){.adm-publish--top .adm-publish__actions{display:grid;grid-template-columns:1fr 1fr;width:100%}.adm-publish--top .adm-publish__actions .adm-btn:first-child:nth-last-child(3){grid-column:1/-1}.adm-ev__summary{font-size:var(--fs-text);line-height:1.45}.adm-ev__acts{flex-wrap:wrap}}
 
 /* ── Мобильная панель: поля, рамки и нажатия ─────────────────────────────── */
 #admin, #admin *, #admin *::before, #admin *::after { box-sizing: border-box; }
@@ -1136,15 +1136,16 @@ body.guide-color-modal-open{overflow:hidden}
   .adm-president-grid {  gap: 0; }
   .adm-types { gap: var(--s-1); }
   .adm-types .adm-chip { flex: 1 1 calc(50% - 7px); min-height: 42px; }
-  .adm-publish,
-  .adm-publish--top { gap: var(--s-2); padding: var(--s-2); border-radius: var(--r-xl); }
+  .adm-publish { gap: var(--s-2); padding: var(--s-2); border-radius: var(--r-xl); }
+  .adm-publish--top { border-radius: var(--r-lg); }
   .adm-publish__state { flex-basis: 100%;  line-height: 1.45; }
   .adm-publish__actions,
   .adm-actions { display: grid; grid-template-columns: 1fr; gap: var(--s-1); width: 100%; }
   .adm-publish__actions .adm-btn,
   .adm-actions .adm-btn { width: 100%; min-height: 46px; font-size: var(--fs-text); }
   .adm-publish--top .adm-publish__actions { grid-template-columns: 1fr 1fr; }
-  .adm-publish--top .adm-publish__actions .adm-btn:first-child { grid-column: 1 / -1; }
+  .adm-publish--top .adm-publish__actions .adm-btn { min-height: 40px; font-size: var(--fs-small); }
+  .adm-publish--top .adm-publish__actions .adm-btn:first-child:nth-last-child(3) { grid-column: 1 / -1; }
   .adm-ev { gap: var(--s-1); padding: var(--s-2) 0; }
   .adm-ev__mark { width: 32px; height: 32px; font-size: var(--fs-eyebrow); }
   .adm-ev__body b { font-size: var(--fs-text); line-height: 1.35; }

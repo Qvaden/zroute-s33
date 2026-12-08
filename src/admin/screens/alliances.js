@@ -62,17 +62,19 @@ export function renderAlliances(view) {
       </p>
     </section>
 
-    <section class="adm-publish adm-publish--top" data-alliances-toolbar>
-      <div class="adm-publish__state">${describeAlliances(diff, view.alliancesSaved)}${
-        diff.total ? '<br><span class="muted">Изменения вступят в силу в «Неделе» и на сайте после публикации.</span>' : ''
-      }</div>
-      <div class="adm-publish__actions">
-        ${canPush ? '<button type="button" class="adm-btn" data-alliance-new>Добавить альянс</button>' : ''}
-        <button type="button" class="adm-btn" data-alliances-reset ${diff.total ? '' : 'disabled'}>Сбросить</button>
-        <button type="button" class="adm-btn adm-btn--primary" data-alliances-publish ${diff.total && canPush ? '' : 'disabled'}>Опубликовать</button>
-      </div>
-      <div class="adm-result" data-alliances-result hidden></div>
-    </section>
+    ${
+      diff.total
+        ? `<section class="adm-publish adm-publish--top" data-alliances-toolbar>
+             <div class="adm-publish__state">${describeAlliances(diff, view.alliancesSaved)}<br><span class="muted">Изменения вступят в силу в «Неделе» и на сайте после публикации.</span></div>
+             <div class="adm-publish__actions">
+               <button type="button" class="adm-btn" data-alliances-reset>Сбросить</button>
+               <button type="button" class="adm-btn adm-btn--primary" data-alliances-publish ${canPush ? '' : 'disabled'}>Опубликовать</button>
+             </div>
+           </section>`
+        : ''
+    }
+
+    <div class="adm-result" data-alliances-result hidden></div>
 
     ${renderForm(form, canPush, raw, list)}
 
