@@ -2629,7 +2629,7 @@
       "allianceId": "a32"
     }
   ],
-  "pulledAt": "2026-12-08T14:36:23+00",
+  "pulledAt": "2026-12-09T01:00:08+00",
   "alliances": [
     {
       "id": "a01",
@@ -2643,7 +2643,7 @@
       "tag": "AMGK",
       "name": "AllMightyGodKillers",
       "color": "#e18651",
-      "active": true
+      "active": false
     },
     {
       "id": "a03",
@@ -2805,7 +2805,7 @@
       "tag": "FIX",
       "name": "Fenixx",
       "color": "#8f49d4",
-      "active": false
+      "active": true
     },
     {
       "id": "a30",
