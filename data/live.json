@@ -1569,6 +1569,126 @@
       "allianceId": "a33"
     },
     {
+      "weekId": "W18",
+      "outcome": "win",
+      "allianceId": "a34"
+    },
+    {
+      "weekId": "W19",
+      "outcome": "win",
+      "allianceId": "a01"
+    },
+    {
+      "weekId": "W19",
+      "outcome": "loss",
+      "allianceId": "a03"
+    },
+    {
+      "weekId": "W19",
+      "outcome": "loss",
+      "allianceId": "a04"
+    },
+    {
+      "weekId": "W19",
+      "outcome": "loss",
+      "allianceId": "a05"
+    },
+    {
+      "weekId": "W19",
+      "outcome": "loss",
+      "allianceId": "a06"
+    },
+    {
+      "weekId": "W19",
+      "outcome": "win",
+      "allianceId": "a08"
+    },
+    {
+      "weekId": "W19",
+      "outcome": "win",
+      "allianceId": "a09"
+    },
+    {
+      "weekId": "W19",
+      "outcome": "win",
+      "allianceId": "a11"
+    },
+    {
+      "weekId": "W19",
+      "outcome": "win",
+      "allianceId": "a12"
+    },
+    {
+      "weekId": "W19",
+      "outcome": "win",
+      "allianceId": "a13"
+    },
+    {
+      "weekId": "W19",
+      "outcome": "loss",
+      "allianceId": "a14"
+    },
+    {
+      "weekId": "W19",
+      "outcome": "win",
+      "allianceId": "a15"
+    },
+    {
+      "weekId": "W19",
+      "outcome": "win",
+      "allianceId": "a16"
+    },
+    {
+      "weekId": "W19",
+      "outcome": "win",
+      "allianceId": "a19"
+    },
+    {
+      "weekId": "W19",
+      "outcome": "win",
+      "allianceId": "a20"
+    },
+    {
+      "weekId": "W19",
+      "outcome": "win",
+      "allianceId": "a21"
+    },
+    {
+      "weekId": "W19",
+      "outcome": "loss",
+      "allianceId": "a22"
+    },
+    {
+      "weekId": "W19",
+      "outcome": "loss",
+      "allianceId": "a23"
+    },
+    {
+      "weekId": "W19",
+      "outcome": "win",
+      "allianceId": "a25"
+    },
+    {
+      "weekId": "W19",
+      "outcome": "loss",
+      "allianceId": "a30"
+    },
+    {
+      "weekId": "W19",
+      "outcome": "win",
+      "allianceId": "a32"
+    },
+    {
+      "weekId": "W19",
+      "outcome": "loss",
+      "allianceId": "a33"
+    },
+    {
+      "weekId": "W19",
+      "outcome": "win",
+      "allianceId": "a34"
+    },
+    {
       "weekId": "W2",
       "outcome": "win",
       "allianceId": "a01"
@@ -2629,7 +2749,7 @@
       "allianceId": "a32"
     }
   ],
-  "pulledAt": "2026-12-09T01:00:08+00",
+  "pulledAt": "2026-12-09T12:53:34+00",
   "alliances": [
     {
       "id": "a01",
@@ -2678,7 +2798,7 @@
       "tag": "SRV",
       "name": "ShieldRisingVictory",
       "color": "#cddc6a",
-      "active": true
+      "active": false
     },
     {
       "id": "a08",
@@ -2833,6 +2953,13 @@
       "tag": "DTH",
       "name": "DearToHome",
       "color": "#813d94",
+      "active": true
+    },
+    {
+      "id": "a34",
+      "tag": "КК33",
+      "name": "КремлёвскиеКурсанты",
+      "color": "#7a8494",
       "active": true
     }
   ]
