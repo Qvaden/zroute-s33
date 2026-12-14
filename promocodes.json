@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-13T19:17:24.495Z",
+  "updated": "2026-12-14T21:14:56.191Z",
   "total": 59,
-  "active": 29,
-  "inactive": 30,
+  "active": 25,
+  "inactive": 34,
   "codes": [
     {
       "code": "26CHOCO",
@@ -83,18 +83,6 @@
       "rewards": "200 алмазов, 10 ресурсных сундуков и 30 ускорений по 1 минуты"
     },
     {
-      "code": "ZRR0ZWEN",
-      "status": "active",
-      "date": "2026-10-02",
-      "rewards": "300 алмазов"
-    },
-    {
-      "code": "ZRR2026",
-      "status": "active",
-      "date": "2026-04-07",
-      "rewards": "200 алмазов, 5 ресурсных сундуков и 10 ускорений по 1 минуты"
-    },
-    {
       "code": "ZRR20X26",
       "status": "active",
       "date": "2026-10-30",
@@ -104,18 +92,6 @@
       "code": "ZRR2NX6Q",
       "status": "active",
       "date": "2026-10-02",
-      "rewards": "300 алмазов"
-    },
-    {
-      "code": "ZRR2PDVQ",
-      "status": "active",
-      "date": "2026-09-18",
-      "rewards": "300 алмазов"
-    },
-    {
-      "code": "ZRR4XTW7",
-      "status": "active",
-      "date": "2026-09-18",
       "rewards": "300 алмазов"
     },
     {
@@ -329,16 +305,40 @@
       "rewards": ""
     },
     {
+      "code": "ZRR0ZWEN",
+      "status": "inactive",
+      "date": "2026-10-02",
+      "rewards": "300 алмазов"
+    },
+    {
       "code": "ZRR100S",
       "status": "inactive",
       "date": "2026-10-24",
       "rewards": ""
     },
     {
+      "code": "ZRR2026",
+      "status": "inactive",
+      "date": "2026-04-07",
+      "rewards": "200 алмазов, 5 ресурсных сундуков и 10 ускорений по 1 минуты"
+    },
+    {
       "code": "ZRR2573Q",
       "status": "inactive",
       "date": "2026-10-24",
       "rewards": ""
+    },
+    {
+      "code": "ZRR2PDVQ",
+      "status": "inactive",
+      "date": "2026-09-18",
+      "rewards": "300 алмазов"
+    },
+    {
+      "code": "ZRR4XTW7",
+      "status": "inactive",
+      "date": "2026-09-18",
+      "rewards": "300 алмазов"
     },
     {
       "code": "ZRRUSG26",
