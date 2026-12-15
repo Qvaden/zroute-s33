@@ -160,6 +160,12 @@
       "number": 19,
       "endDate": "2026-12-06",
       "startDate": "2026-11-30"
+    },
+    {
+      "id": "W20",
+      "number": 20,
+      "endDate": "2026-12-13",
+      "startDate": "2026-12-07"
     }
   ],
   "events": [
@@ -1829,6 +1835,121 @@
       "allianceId": "a32"
     },
     {
+      "weekId": "W20",
+      "outcome": "loss",
+      "allianceId": "a01"
+    },
+    {
+      "weekId": "W20",
+      "outcome": "win",
+      "allianceId": "a03"
+    },
+    {
+      "weekId": "W20",
+      "outcome": "win",
+      "allianceId": "a04"
+    },
+    {
+      "weekId": "W20",
+      "outcome": "loss",
+      "allianceId": "a05"
+    },
+    {
+      "weekId": "W20",
+      "outcome": "loss",
+      "allianceId": "a06"
+    },
+    {
+      "weekId": "W20",
+      "outcome": "win",
+      "allianceId": "a08"
+    },
+    {
+      "weekId": "W20",
+      "outcome": "win",
+      "allianceId": "a09"
+    },
+    {
+      "weekId": "W20",
+      "outcome": "win",
+      "allianceId": "a11"
+    },
+    {
+      "weekId": "W20",
+      "outcome": "win",
+      "allianceId": "a12"
+    },
+    {
+      "weekId": "W20",
+      "outcome": "win",
+      "allianceId": "a13"
+    },
+    {
+      "weekId": "W20",
+      "outcome": "loss",
+      "allianceId": "a14"
+    },
+    {
+      "weekId": "W20",
+      "outcome": "loss",
+      "allianceId": "a15"
+    },
+    {
+      "weekId": "W20",
+      "outcome": "loss",
+      "allianceId": "a16"
+    },
+    {
+      "weekId": "W20",
+      "outcome": "loss",
+      "allianceId": "a19"
+    },
+    {
+      "weekId": "W20",
+      "outcome": "win",
+      "allianceId": "a20"
+    },
+    {
+      "weekId": "W20",
+      "outcome": "loss",
+      "allianceId": "a21"
+    },
+    {
+      "weekId": "W20",
+      "outcome": "loss",
+      "allianceId": "a22"
+    },
+    {
+      "weekId": "W20",
+      "outcome": "win",
+      "allianceId": "a23"
+    },
+    {
+      "weekId": "W20",
+      "outcome": "loss",
+      "allianceId": "a25"
+    },
+    {
+      "weekId": "W20",
+      "outcome": "loss",
+      "allianceId": "a30"
+    },
+    {
+      "weekId": "W20",
+      "outcome": "loss",
+      "allianceId": "a32"
+    },
+    {
+      "weekId": "W20",
+      "outcome": "win",
+      "allianceId": "a33"
+    },
+    {
+      "weekId": "W20",
+      "outcome": "win",
+      "allianceId": "a34"
+    },
+    {
       "weekId": "W3",
       "outcome": "win",
       "allianceId": "a01"
@@ -2749,7 +2870,7 @@
       "allianceId": "a32"
     }
   ],
-  "pulledAt": "2026-12-09T12:53:34+00",
+  "pulledAt": "2026-12-15T11:43:41+00",
   "alliances": [
     {
       "id": "a01",
