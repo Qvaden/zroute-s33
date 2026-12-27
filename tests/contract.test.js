@@ -7707,10 +7707,13 @@ console.log('\nY. Календарь встреч');
     /listEvents\(\)[\s\S]{0,200}retryOnAbort: true/.test(supaSrc));
 
   /* ── Чистые функции формата ── */
-  const at = new Date('2026-12-24T20:00:00');
+  const at = new Date(Date.now() + 2 * 86400000);
+  at.setHours(20, 0, 0, 0);
+  const atDay = `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, '0')}-${String(at.getDate()).padStart(2, '0')}`;
+  const atCompact = atDay.replace(/-/g, '');
   equal('местное значение для поля даты не уезжает в Гринвич',
     fmt.localInputValue(at),
-    `${at.getFullYear()}-12-24T${String(at.getHours()).padStart(2, '0')}:00`);
+    `${atDay}T${String(at.getHours()).padStart(2, '0')}:00`);
   check('строка поля даты обратно читается теми же местными часами',
     new Date(fmt.localInputValue(at)).getTime() === at.getTime());
   equal('у пустого момента нет и строки ввода', fmt.localInputValue(null), '');
@@ -7726,7 +7729,7 @@ console.log('\nY. Календарь встреч');
   const ics = fmt.icsFor({ id: 'p_1', title: 'Сбор, 20:00; рейд', body: 'Опоздавших не ждём', eventAt: at, authorNick: 'Ковыль' });
   check('файл в календарь — корректный .ics с CRLF и точкой во времени',
     ics.startsWith('BEGIN:VCALENDAR') && ics.includes('END:VCALENDAR')
-      && ics.includes('METHOD:PUBLISH') && ics.includes('DTSTART:20261224T')
+      && ics.includes('METHOD:PUBLISH') && ics.includes(`DTSTART:${atCompact}T`)
       && !ics.includes('DTEND:') && ics.includes('\r\n') && !/[^\r]\n/.test(ics));
   const summaryLine = ics.split('\r\n').find((l) => l.startsWith('SUMMARY'));
   check('запятые и точки с запятой в заголовке заэкранированы, а двоеточие остаётся как есть',
@@ -12344,6 +12347,37 @@ console.log('\nAM. Фид магазина: обновление и событи
         && drawnPicked.notes.map((n) => n.feedKey).join(',') === 'vk:-236547214_41250,vk:-236547214_39747'
         && drawnPicked.notes[0].fields.sourceAt === '2026-10-02T12:00:00Z'
         && drawnPicked.notes.map((n) => n.fields.kind).join(',') === 'notice,patch');
+    /* Виджет сообщества — второй запасной источник: та же стена, другая дверь. */
+    const widgetHtml = '<div class="wcommunity_wall_posts wall_module">'
+      + '<div class="wcommunity_post"><div class="wcommunity_post_header">'
+      + '<a class="wcommunity_post_date" href="/wall-236547214_50001">вчера в 13:24</a></div>'
+      + '<div class="wall_post_text" data-testid="wall_post_text">Обновление версии — 4 октября<br>Основные изменения'
+      + '<button class="PostTextMore">Показать ещё</button><span style="display: none"> и ещё строка</span></div></div>'
+      + '<div class="wcommunity_post"><div class="wcommunity_post_header">'
+      + '<a class="wcommunity_post_date" href="/wall-236547214_50002">27 сентября 2026 в 10:00</a></div>'
+      + '<div class="wall_post_text">Событие открыто!</div></div>'
+      + '<div class="wcommunity_post"><div class="wcommunity_post_header">'
+      + '<a class="wcommunity_post_date" href="/wall-99999_1">27 сентября 2026 в 10:00</a></div>'
+      + '<div class="wall_post_text">Чужая запись</div></div></div>';
+    const widgetPage = vk.readVkWallWidget(widgetHtml, VK, NOW_VK);
+    check('виджет сообщества отдаёт те же записи группы: номер, порядок и чужая стена мимо',
+      vk.vkWidgetUrl(VK).includes('widget_community.php')
+        && vk.vkWidgetUrl(VK).includes('gid=236547214') && vk.vkWidgetUrl(VK).includes('mode=4')
+        && vk.vkWidgetUrl(VK).includes('lang=ru') && !vk.vkWidgetUrl(VK).includes('gid=-')
+        && widgetPage.how === 'ok' && widgetPage.drawn === true
+        && widgetPage.posts.map((p) => p.id).join(',') === '-236547214_50001,-236547214_50002'
+        && widgetPage.posts.every((p) => p.url === `https://vk.com/wall${p.id}`));
+    check('дата виджета переводится в день без ложной минуты, а скрытое продолжение поста остаётся',
+      iso(widgetPage.posts[0].atMs) === '2026-10-04T12:00:00Z'
+        && iso(widgetPage.posts[1].atMs) === '2026-09-27T12:00:00Z'
+        && widgetPage.posts.every((p) => p.atExact === false)
+        && widgetPage.posts[0].lines.join('\n').includes('и ещё строка')
+        && !widgetPage.posts[0].lines.join('\n').includes('Показать ещё')
+        && vk.readVkWall(widgetHtml, VK, NOW_VK).posts.length === widgetPage.posts.length);
+    check('виджет стоит в списке зеркал перед читалкой: официальная дверь ВК дешевле и надёжнее',
+      scriptSrc.includes("name: 'виджет сообщества ВК'")
+        && scriptSrc.includes('vkWidgetUrl(VK)')
+        && scriptSrc.indexOf("name: 'виджет сообщества ВК'") < scriptSrc.indexOf("name: 'ридер r.jina.ai'"));
     check('огрызок читалки не принимается за молчание разработчиков: зеркало пустым не доверяет',
       /function vkReadable\(vk\) \{\s*if \(vk\.how === 'ok'\) return true;\s*return vk\.via === 'vk\.com' && vk\.how === 'no-posts';\s*\}/.test(scriptSrc)
         && scriptSrc.includes('читалка вернула стену без единой записи группы — это не тишина разработчиков'));

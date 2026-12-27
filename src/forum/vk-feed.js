@@ -49,6 +49,17 @@ export function vkWallUrl(cfg = VK) {
   return `https://vk.com/wall-${bareGroup(cfg)}?own=1`;
 }
 
+/**
+ * Официальный виджет сообщества: тот же список записей, но через публичную
+ * дверь ВК, рассчитанную на встраивание на чужие сайты. Прямая страница стены
+ * из дата-центра приходит пустой обёрткой, а виджет отдаёт последние записи
+ * группы с текстом, номером и датой без входа и без чужих токенов.
+ */
+export function vkWidgetUrl(cfg = VK) {
+  return `https://vk.com/widget_community.php?app=0&width=600&_ver=1&gid=${bareGroup(cfg)}`
+    + '&mode=4&color1=FFFFFF&color2=000000&color3=E5EBF0&lang=ru';
+}
+
 /** Номер группы без знака: и для адреса, и для ключа. */
 function bareGroup(cfg) {
   return String(cfg.group ?? '').replace(/^-/, '');
@@ -259,6 +270,13 @@ export function readVkWall(html, cfg = VK, now = Date.now()) {
     match = POST_START.exec(source);
   }
   if (!starts.length) {
+    /*
+      Виджет сообщества приносит те же записи, но другой вёрсткой. Проверяем
+      его до разметки читалки: у виджета есть номер, ссылка и полный текст, а
+      дата — день без минуты, как и у перерисованной страницы.
+    */
+    const widget = readVkWallWidget(source, cfg, now);
+    if (widget.posts.length) return widget;
     /*
       Разметки ВК в ответе нет вовсе — значит читалка принесла не HTML, а
       разметку. Это ожидаемая форма ответа двери, и она полнее сырого HTML:
@@ -529,6 +547,107 @@ function mdNoise(line) {
     */
     || /^[\s*]*\*[\s*]*$/.test(line)
     || /back to page/i.test(line);
+}
+
+/*
+  Виджет сообщества. Его записи лежат блоками `wcommunity_post`: в шапке —
+  ссылка на запись и подпись даты, ниже — `wall_post_text` с полным текстом.
+  «Показать ещё» — кнопка, её содержимое к тексту не относится, а скрытый
+  `span` после неё содержит продолжение и обязан остаться.
+*/
+const WIDGET_POST = /<div class="[^"]*\bwcommunity_post\b[^"]*"/g;
+const WIDGET_DATE = /class="wcommunity_post_date"[^>]*>([^<]*)</;
+const WIDGET_LINK = /href="(?:\/|https:\/\/vk\.com\/)wall-(\d+)_(\d+)"/;
+
+const WIDGET_MONTHS = {
+  ...DRAWN_MONTHS,
+  янв: 0, фев: 1, мар: 2, апр: 3, мая: 4, май: 4,
+  июн: 5, июл: 6, авг: 7, сен: 8, окт: 9, ноя: 10, дек: 11,
+};
+
+/**
+ * Надпись даты на виджете → метка времени с точностью до дня.
+ *
+ * Виджет печатает «вчера в 13:24» или «25 декабря 2026 в 14:06». Часовой
+ * пояс зрителя в серверной вёрстке не назван, поэтому часы не берём: день
+ * фиксируем полднем UTC, как и у перерисованной страницы, — это тот же
+ * календарный день для любого читателя и не ложная минута в первоисточнике.
+ */
+export function widgetDateToMs(label, now = Date.now()) {
+  const text = unescapeVk(label)
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+  if (!text) return null;
+  const noonOf = (ms) => {
+    const d = new Date(ms);
+    return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 12, 0);
+  };
+  if (/^(сегодня|today)(?=\s|$)/.test(text)) return { atMs: noonOf(now), exact: false };
+  if (/^(вчера|yesterday)(?=\s|$)/.test(text)) return { atMs: noonOf(now - DAY), exact: false };
+
+  const dated = /^(\d{1,2})\s+([a-zа-яё]+)\.?(?:\s+(\d{4}))?/.exec(text);
+  if (!dated) return null;
+  const month = WIDGET_MONTHS[dated[2].slice(0, 3)];
+  if (month === undefined) return null;
+  const day = Number(dated[1]);
+  if (!Number.isFinite(day)) return null;
+  let year = dated[3] ? Number(dated[3]) : new Date(now).getUTCFullYear();
+  let atMs = Date.UTC(year, month, day, 12, 0);
+  if (!dated[3] && atMs > now) atMs = Date.UTC(year - 1, month, day, 12, 0);
+  return { atMs, exact: false };
+}
+
+function widgetText(block) {
+  const open = /<div class="[^"]*\bwall_post_text\b[^"]*"[^>]*>/.exec(block);
+  if (!open) return '';
+  const tags = /<div\b[^>]*>|<\/div>/gi;
+  tags.lastIndex = open.index;
+  let depth = 0;
+  let found = tags.exec(block);
+  while (found) {
+    if (found[0][1] === '/') depth -= 1;
+    else depth += 1;
+    if (depth === 0) break;
+    found = tags.exec(block);
+  }
+  const raw = block.slice(open.index + open[0].length, found ? found.index : block.length);
+  return raw.replace(/<button\b[\s\S]*?<\/button>/gi, '');
+}
+
+/** Записи той же стены, прочитанные через виджет сообщества ВК. */
+export function readVkWallWidget(html, cfg = VK, now = Date.now()) {
+  const source = String(html ?? '');
+  const owner = String(cfg.group ?? '');
+  const group = bareGroup(cfg);
+  WIDGET_POST.lastIndex = 0;
+  const starts = [];
+  let match = WIDGET_POST.exec(source);
+  while (match) {
+    starts.push(match.index);
+    match = WIDGET_POST.exec(source);
+  }
+  if (!starts.length) return { posts: [], how: 'no-page', drawn: false };
+
+  const posts = [];
+  for (let i = 0; i < starts.length; i += 1) {
+    const block = source.slice(starts[i], i + 1 < starts.length ? starts[i + 1] : source.length);
+    const link = WIDGET_LINK.exec(block);
+    if (!link || link[1] !== group) continue;
+    const author = BLOCK_AUTHOR.exec(block) || [];
+    const signer = SIGNER.exec(block) || [];
+    if ((author[1] || signer[1]) && author[1] !== owner && signer[1] !== owner) continue;
+    const label = WIDGET_DATE.exec(block);
+    const at = label ? widgetDateToMs(label[1], now) : null;
+    if (!at) continue;
+    const lines = vkPostToLines(widgetText(block));
+    if (!lines.length) continue;
+    const id = `${owner}_${link[2]}`;
+    posts.push({ id, atMs: at.atMs, atExact: false, url: vkPostUrl(id, cfg), lines });
+  }
+  posts.sort((a, b) => b.atMs - a.atMs);
+  return { posts, how: posts.length ? 'ok' : 'no-posts', drawn: posts.length > 0 };
 }
 
 /** Кусок разметки → текст той записи, чья ссылка стоит в конце куска. */

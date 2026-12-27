@@ -48,7 +48,7 @@ import {
   readPlayPage, playPageUrl, itunesLookupUrl, composeStoreNote, toStoreIso,
   htmlToText, extractEventPage, STORE_SECTION_HEADS,
 } from '../src/forum/feed.js';
-import { pickVkNotes, vkWallUrl, decodeVkBytes } from '../src/forum/vk-feed.js';
+import { pickVkNotes, vkWallUrl, vkWidgetUrl, decodeVkBytes } from '../src/forum/vk-feed.js';
 
 const APPLY = process.argv.includes('--писать') || process.argv.includes('--apply');
 /*
@@ -95,10 +95,25 @@ const VK = STORE.vk || {};
   постов — это настоящая тишина разработчиков, и подменять её зеркалом
   нельзя: автомат начал бы прятать отсутствие новостей за чужим адресом.
 
-  Ридер отвечает в UTF-8, группа — в windows-1251, поэтому кодировку зеркал
-  определяют по содержимому, а не по имени источника (см. `decodeVkAuto`).
+  Первое зеркало — официальный виджет сообщества на том же vk.com: он отдаёт
+  последние записи группы без проверки на робота. Второе — публичный ридер
+  r.jina.ai, который открывает страницу браузером. Ридер отвечает в UTF-8,
+  группа — в windows-1251, поэтому кодировку зеркал определяют по содержимому,
+  а не по имени источника (см. `decodeVkAuto`).
 */
 const VK_MIRRORS = [
+  {
+    /*
+      Официальный виджет сообщества — первый запасной источник. Он живёт на том
+      же vk.com, но рассчитан на чужие сайты и отдаёт последние записи без
+      проверки на робота; часовой пояс в подписи даты не назван, поэтому день
+      берём полднем UTC, как у перерисованной страницы.
+    */
+    name: 'виджет сообщества ВК',
+    url: () => vkWidgetUrl(VK),
+    headers: null,
+    timeoutMs: 30000,
+  },
   {
     name: 'ридер r.jina.ai',
     /*
@@ -489,8 +504,10 @@ function vkPageFacts(html) {
   const title = pageTitle(html);
   return {
     bytes: html.length,
-    /* Следы записей стены: блоком в HTML или ссылкой на пост в разметке. */
-    markup: /id="post-\d+_\d+"/.test(html) || /\(https:\/\/vk\.com\/wall-\d+_\d+\)/.test(html),
+    /* Следы записей стены: блоком в HTML, виджетом или ссылкой в разметке. */
+    markup: /id="post-\d+_\d+"/.test(html)
+      || /class="[^"]*\bwcommunity_post\b/.test(html)
+      || /\(https:\/\/vk\.com\/wall-\d+_\d+\)/.test(html),
     cyril: /[а-яёА-ЯЁ]/.test(html),
     title: title !== '(заголовка нет)' ? title
       : String(/^Title:\s*(.+)$/m.exec(html)?.[1] || '').trim(),
@@ -661,7 +678,9 @@ function report({ android, ios, known, marks, note, dated, undated, vk, wrote })
   say(`как нашли: ${vk.how}${vk.via && vk.via !== 'vk.com' ? ` через ${vk.via}` : ''}; постов группы на странице: ${vk.total}`
     + (vkReadable(vk) ? '' : vkUnreadable(vk)));
   if (vk.drawn) {
-    say('страницу перерисовала читалка: у заметок дата — день вместо минуты, эмодзи в заголовке теряются');
+    say(vk.via === 'виджет сообщества ВК'
+      ? 'записи пришли из виджета сообщества: у заметок дата — день вместо минуты'
+      : 'страницу перерисовала читалка: у заметок дата — день вместо минуты, эмодзи в заголовке теряются');
   }
   if (vk.how === 'no-page' || vk.how === 'login') {
     say(`⚠ ${vk.how === 'login' ? 'вместо стены — страница входа: группа закрылась или ВК требует аккаунт' : 'стена не разобрана — по этим строкам это и чинят'}`);
