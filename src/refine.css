@@ -3317,14 +3317,14 @@ body:has(.chat-layout) #app { flex: none; }
   --ny-green: #15803d;
   --ny-blue: #1d4ed8;
   --ny-gold: #a16207;
-  --ny-snow: rgba(29, 78, 216, .48);
-  --ny-snow-2: rgba(161, 98, 7, .42);
-  --ny-snow-3: rgba(67, 56, 202, .34);
-  --ny-snow-soft: rgba(194, 65, 12, .28);
-  --ny-star-white: rgba(67, 56, 202, .42);
-  --ny-star-gold: rgba(161, 98, 7, .62);
-  --ny-star-blue: rgba(29, 78, 216, .5);
-  --ny-star-warm: rgba(194, 65, 12, .46);
+  --ny-snow: rgba(29, 78, 216, .26);
+  --ny-snow-2: rgba(161, 98, 7, .24);
+  --ny-snow-3: rgba(67, 56, 202, .2);
+  --ny-snow-soft: rgba(194, 65, 12, .16);
+  --ny-star-white: rgba(67, 56, 202, .26);
+  --ny-star-gold: rgba(161, 98, 7, .38);
+  --ny-star-blue: rgba(29, 78, 216, .3);
+  --ny-star-warm: rgba(194, 65, 12, .26);
 }
 
 /* Ночное небо с переливающейся авророй. */
@@ -3407,12 +3407,12 @@ body:has(.chat-layout) #app { flex: none; }
   pointer-events: none;
   z-index: var(--z-shell);
   background:
-    radial-gradient(circle at 10px 6px, var(--ny-gold) 0 2.6px, rgba(255, 200, 100, .55) 2.6px 5.5px, transparent 6px) 0 0 / 64px 18px repeat-x,
-    radial-gradient(circle at 42px 8px, var(--ny-red) 0 2.3px, rgba(255, 92, 92, .55) 2.3px 5px, transparent 5.5px) 0 0 / 128px 18px repeat-x,
-    radial-gradient(circle at 100px 8px, var(--ny-green) 0 2.2px, rgba(110, 242, 163, .5) 2.2px 4.8px, transparent 5.3px) 0 0 / 192px 18px repeat-x,
-    radial-gradient(circle at 150px 6px, var(--ny-blue) 0 2px, rgba(103, 200, 255, .5) 2px 4.6px, transparent 5px) 0 0 / 256px 18px repeat-x,
-    linear-gradient(90deg, transparent, rgba(255, 215, 130, .45) 6%, rgba(255, 215, 130, .45) 94%, transparent) 0 4px / 100% 1px no-repeat;
-  filter: drop-shadow(0 0 8px rgba(255, 190, 92, .5));
+    radial-gradient(circle at 12px 8px, var(--ny-gold) 0 2.4px, transparent 3px) 0 0 / 96px 18px repeat-x,
+    radial-gradient(circle at 36px 8px, var(--ny-blue) 0 2.2px, transparent 2.8px) 0 0 / 96px 18px repeat-x,
+    radial-gradient(circle at 60px 8px, var(--ny-red) 0 2.2px, transparent 2.8px) 0 0 / 96px 18px repeat-x,
+    radial-gradient(circle at 84px 8px, var(--ny-green) 0 2px, transparent 2.6px) 0 0 / 96px 18px repeat-x,
+    linear-gradient(90deg, transparent, rgba(255, 215, 130, .35) 5%, rgba(255, 215, 130, .35) 95%, transparent) 0 8px / 100% 1px no-repeat;
+  filter: drop-shadow(0 0 5px rgba(255, 190, 92, .45));
   animation: ny-garland-flicker 3.8s ease-in-out infinite alternate;
 }
 @keyframes ny-garland-flicker {
@@ -3443,9 +3443,9 @@ body:has(.chat-layout) #app { flex: none; }
   -webkit-mask-image: none;
   mask-image: none;
   background:
-    radial-gradient(650px 280px at 80% 0%, rgba(56, 189, 248, .28), transparent 68%),
-    radial-gradient(520px 260px at 8% 100%, rgba(168, 85, 247, .24), transparent 68%),
-    radial-gradient(420px 220px at 60% 80%, rgba(52, 211, 153, .14), transparent 70%);
+    radial-gradient(ellipse 32% 30% at 74% 32%, rgba(56, 189, 248, .26), transparent 72%),
+    radial-gradient(ellipse 30% 26% at 22% 78%, rgba(168, 85, 247, .22), transparent 72%),
+    radial-gradient(ellipse 28% 24% at 56% 78%, rgba(52, 211, 153, .14), transparent 74%);
   animation: ny-hero-aurora 8s ease-in-out infinite alternate;
 }
 @keyframes ny-hero-aurora {
@@ -3557,46 +3557,35 @@ body:has(.chat-layout) #app { flex: none; }
 
 :root[data-ny="ny"][data-theme="light"] .site-head::after {
   background:
-    radial-gradient(circle at 10px 6px, var(--ny-gold) 0 2.6px, rgba(161, 98, 7, .28) 2.6px 5.2px, transparent 5.7px) 0 0 / 64px 18px repeat-x,
-    radial-gradient(circle at 42px 8px, var(--ny-red) 0 2.3px, rgba(194, 65, 12, .28) 2.3px 4.8px, transparent 5.3px) 0 0 / 128px 18px repeat-x,
-    radial-gradient(circle at 100px 8px, var(--ny-green) 0 2.2px, rgba(21, 128, 61, .24) 2.2px 4.6px, transparent 5.1px) 0 0 / 192px 18px repeat-x,
-    radial-gradient(circle at 150px 6px, var(--ny-blue) 0 2px, rgba(29, 78, 216, .26) 2px 4.4px, transparent 4.8px) 0 0 / 256px 18px repeat-x,
-    linear-gradient(90deg, transparent, rgba(161, 98, 7, .32) 6%, rgba(161, 98, 7, .32) 94%, transparent) 0 4px / 100% 1px no-repeat;
-  filter: drop-shadow(0 1px 3px rgba(161, 98, 7, .25));
+    radial-gradient(circle at 12px 8px, var(--ny-gold) 0 2.3px, transparent 2.9px) 0 0 / 96px 18px repeat-x,
+    radial-gradient(circle at 36px 8px, var(--ny-blue) 0 2.1px, transparent 2.7px) 0 0 / 96px 18px repeat-x,
+    radial-gradient(circle at 60px 8px, var(--ny-red) 0 2.1px, transparent 2.7px) 0 0 / 96px 18px repeat-x,
+    radial-gradient(circle at 84px 8px, var(--ny-green) 0 1.9px, transparent 2.5px) 0 0 / 96px 18px repeat-x,
+    linear-gradient(90deg, transparent, rgba(161, 98, 7, .26) 5%, rgba(161, 98, 7, .26) 95%, transparent) 0 8px / 100% 1px no-repeat;
+  filter: drop-shadow(0 1px 2px rgba(161, 98, 7, .24));
   animation: ny-garland-flicker-light 3.8s ease-in-out infinite alternate;
 }
 @keyframes ny-garland-flicker-light {
-  0% { opacity: .82; filter: drop-shadow(0 1px 2px rgba(161, 98, 7, .22)); }
-  35% { opacity: 1; filter: drop-shadow(0 1px 6px rgba(161, 98, 7, .38)); }
-  70% { opacity: .9; filter: drop-shadow(0 1px 4px rgba(29, 78, 216, .3)); }
-  100% { opacity: 1; filter: drop-shadow(0 1px 7px rgba(29, 78, 216, .4)); }
+  0% { opacity: .88; filter: drop-shadow(0 1px 1px rgba(161, 98, 7, .2)); }
+  50% { opacity: 1; filter: drop-shadow(0 1px 3px rgba(29, 78, 216, .28)); }
+  100% { opacity: .94; filter: drop-shadow(0 1px 2px rgba(161, 98, 7, .24)); }
 }
 
-:root[data-ny="ny"][data-theme="light"] .hero--lead::before {
-  background:
-    radial-gradient(650px 280px at 80% 0%, rgba(29, 78, 216, .18), transparent 68%),
-    radial-gradient(520px 260px at 8% 100%, rgba(109, 40, 217, .16), transparent 68%),
-    radial-gradient(420px 220px at 60% 80%, rgba(194, 65, 12, .12), transparent 70%);
-}
-
+:root[data-ny="ny"][data-theme="light"] .hero--lead::before,
 :root[data-ny="ny"][data-theme="light"] .hero--lead::after {
-  background:
-    radial-gradient(circle at 12% 22%, rgba(161, 98, 7, .55) 0 2px, transparent 5px),
-    radial-gradient(circle at 84% 18%, rgba(29, 78, 216, .5) 0 2.5px, transparent 6px),
-    radial-gradient(circle at 70% 72%, rgba(194, 65, 12, .4) 0 2px, transparent 5px),
-    radial-gradient(circle at 28% 78%, rgba(21, 128, 61, .38) 0 1.8px, transparent 4.5px),
-    radial-gradient(circle at 92% 58%, rgba(161, 98, 7, .42) 0 1.5px, transparent 4px);
+  display: none;
+  animation: none;
 }
 
 :root[data-ny="ny"][data-theme="light"] .hero--lead .hero__week .hero__num {
-  background: linear-gradient(90deg, #1d4ed8, #6d28d9, #be123c, #b45309, #1d4ed8);
-  background-size: 300% 100%;
+  background: linear-gradient(135deg, #1d4ed8 0%, #4338ca 30%, #6d28d9 55%, #be123c 80%, #b45309 100%);
+  background-size: 100% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  animation: ny-numshift 6s linear infinite;
-  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .7)) drop-shadow(0 10px 22px rgba(67, 56, 202, .18));
+  animation: none;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .7)) drop-shadow(0 8px 18px rgba(67, 56, 202, .16));
 }
 :root[data-ny="ny"][data-theme="light"] .hero__brandline b { color: #1d4ed8; }
 
