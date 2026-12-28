@@ -3275,3 +3275,383 @@ body:has(.chat-layout) #app { flex: none; }
   */
   .site-foot__nav a { min-height: 44px; min-width: 44px; }
 }
+
+/*
+  НОВОГОДНЕЕ ОФОРМЛЕНИЕ.
+
+  Включается только там, где на <html> стоит data-ny="ny": главная страница
+  и статические страницы сайта. Базовые краски — ночное небо с авророй,
+  снегом и гирляндой; светлая тема ниже переводит те же слои в тёплую бумагу
+  с глубокими синими и золотыми акцентами. Движение выключает общее правило
+  prefers-reduced-motion из styles-v8.css.
+*/
+:root[data-ny="ny"] {
+  --ny-night: #050914;
+  --ny-aurora-cyan: rgba(34, 211, 238, .34);
+  --ny-aurora-violet: rgba(168, 85, 247, .34);
+  --ny-aurora-pink: rgba(244, 114, 182, .24);
+  --ny-aurora-green: rgba(52, 211, 153, .22);
+  --ny-amber: #ffbe5c;
+  --ny-red: #ff5c5c;
+  --ny-green: #6ef2a3;
+  --ny-blue: #67c8ff;
+  --ny-gold: #ffd47a;
+  --ny-snow: rgba(255, 255, 255, .92);
+  --ny-snow-2: rgba(191, 231, 255, .78);
+  --ny-snow-3: rgba(255, 255, 255, .55);
+  --ny-snow-soft: rgba(255, 255, 255, .4);
+  --ny-star-white: rgba(255, 255, 255, .9);
+  --ny-star-gold: rgba(255, 230, 170, .9);
+  --ny-star-blue: rgba(160, 220, 255, .9);
+  --ny-star-warm: rgba(255, 200, 120, .8);
+}
+
+:root[data-ny="ny"][data-theme="light"] {
+  --ny-night: #f4ecdf;
+  --ny-aurora-cyan: rgba(29, 78, 216, .16);
+  --ny-aurora-violet: rgba(109, 40, 217, .14);
+  --ny-aurora-pink: rgba(190, 24, 93, .10);
+  --ny-aurora-green: rgba(21, 128, 61, .10);
+  --ny-amber: #b45309;
+  --ny-red: #c2410c;
+  --ny-green: #15803d;
+  --ny-blue: #1d4ed8;
+  --ny-gold: #a16207;
+  --ny-snow: rgba(29, 78, 216, .48);
+  --ny-snow-2: rgba(161, 98, 7, .42);
+  --ny-snow-3: rgba(67, 56, 202, .34);
+  --ny-snow-soft: rgba(194, 65, 12, .28);
+  --ny-star-white: rgba(67, 56, 202, .42);
+  --ny-star-gold: rgba(161, 98, 7, .62);
+  --ny-star-blue: rgba(29, 78, 216, .5);
+  --ny-star-warm: rgba(194, 65, 12, .46);
+}
+
+/* Ночное небо с переливающейся авророй. */
+:root[data-ny="ny"][data-theme] body {
+  background:
+    radial-gradient(900px 480px at 15% -5%, var(--ny-aurora-cyan), transparent 65%),
+    radial-gradient(800px 420px at 85% 5%, var(--ny-aurora-violet), transparent 65%),
+    radial-gradient(700px 380px at 50% 105%, var(--ny-aurora-green), transparent 70%),
+    radial-gradient(600px 300px at 100% 80%, var(--ny-aurora-pink), transparent 70%),
+    var(--ny-night);
+  background-size: 140% 140%, 140% 140%, 140% 140%, 140% 140%, 100% 100%;
+  background-position: 0% 0%, 100% 0%, 50% 100%, 100% 100%, 0 0;
+  background-attachment: fixed;
+  animation: ny-aurora 18s ease-in-out infinite alternate;
+}
+@keyframes ny-aurora {
+  0% { background-position: 0% 0%, 100% 0%, 50% 100%, 100% 100%, 0 0; }
+  50% { background-position: 20% 10%, 80% 15%, 40% 85%, 80% 70%, 0 0; }
+  100% { background-position: 10% 20%, 90% 5%, 60% 90%, 70% 80%, 0 0; }
+}
+
+/* Падающий снег с лёгким покачиванием. */
+:root[data-ny="ny"][data-theme] body::before {
+  content: "";
+  display: block;
+  position: fixed;
+  inset: -8px;
+  z-index: var(--z-content);
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, var(--ny-snow) 0 1.4px, transparent 2px),
+    radial-gradient(circle, var(--ny-snow-2) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle, var(--ny-snow-3) 0 1.8px, transparent 2.4px),
+    radial-gradient(circle, var(--ny-snow-soft) 0 1px, transparent 1.5px);
+  background-size: 260px 260px, 180px 180px, 340px 340px, 120px 120px;
+  background-position: 0 0, 0 0, 0 0, 0 0;
+  animation: ny-snow 12s linear infinite, ny-sway 5s ease-in-out infinite alternate;
+}
+@keyframes ny-snow {
+  from { background-position: 0 0, 0 0, 0 0, 0 0; }
+  to { background-position: 0 260px, 0 180px, 0 340px, 0 120px; }
+}
+@keyframes ny-sway {
+  from { transform: translateX(-6px); }
+  to { transform: translateX(6px); }
+}
+
+/* Мерцающие звёзды и цветные искры на фоне. */
+:root[data-ny="ny"][data-theme] body::after {
+  content: "";
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-content);
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 22% 18%, var(--ny-star-white) 0 1px, transparent 2px),
+    radial-gradient(circle at 78% 28%, var(--ny-star-gold) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 50% 12%, var(--ny-star-blue) 0 1px, transparent 2px),
+    radial-gradient(circle at 35% 70%, var(--ny-star-white) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 90% 75%, var(--ny-star-warm) 0 1px, transparent 2px);
+  background-size: 340px 340px, 420px 420px, 380px 380px, 460px 460px, 520px 520px;
+  background-repeat: repeat;
+  animation: ny-twinkle 4.5s ease-in-out infinite alternate;
+}
+@keyframes ny-twinkle {
+  from { opacity: .25; }
+  to { opacity: .85; }
+}
+
+/* Разноцветная гирлянда под шапкой. */
+:root[data-ny="ny"][data-theme] .site-head::after {
+  content: "";
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -9px;
+  height: 18px;
+  pointer-events: none;
+  z-index: var(--z-shell);
+  background:
+    radial-gradient(circle at 10px 6px, var(--ny-gold) 0 2.6px, rgba(255, 200, 100, .55) 2.6px 5.5px, transparent 6px) 0 0 / 64px 18px repeat-x,
+    radial-gradient(circle at 42px 8px, var(--ny-red) 0 2.3px, rgba(255, 92, 92, .55) 2.3px 5px, transparent 5.5px) 0 0 / 128px 18px repeat-x,
+    radial-gradient(circle at 100px 8px, var(--ny-green) 0 2.2px, rgba(110, 242, 163, .5) 2.2px 4.8px, transparent 5.3px) 0 0 / 192px 18px repeat-x,
+    radial-gradient(circle at 150px 6px, var(--ny-blue) 0 2px, rgba(103, 200, 255, .5) 2px 4.6px, transparent 5px) 0 0 / 256px 18px repeat-x,
+    linear-gradient(90deg, transparent, rgba(255, 215, 130, .45) 6%, rgba(255, 215, 130, .45) 94%, transparent) 0 4px / 100% 1px no-repeat;
+  filter: drop-shadow(0 0 8px rgba(255, 190, 92, .5));
+  animation: ny-garland-flicker 3.8s ease-in-out infinite alternate;
+}
+@keyframes ny-garland-flicker {
+  0% { opacity: .82; filter: drop-shadow(0 0 4px rgba(255, 190, 92, .35)); }
+  35% { opacity: 1; filter: drop-shadow(0 0 12px rgba(255, 190, 92, .7)); }
+  70% { opacity: .9; filter: drop-shadow(0 0 6px rgba(103, 200, 255, .5)); }
+  100% { opacity: 1; filter: drop-shadow(0 0 14px rgba(255, 190, 92, .8)); }
+}
+
+/* Шапка: тёмное ночное стекло. */
+:root[data-ny="ny"][data-theme] .site-head {
+  background: linear-gradient(180deg, rgba(12, 19, 36, .94), rgba(8, 13, 26, .86));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom-color: transparent;
+  box-shadow: 0 1px 0 rgba(125, 211, 252, .2), 0 12px 40px -28px rgba(56, 189, 248, .55) !important;
+}
+
+/* Аврора и светлячки в hero. */
+:root[data-ny="ny"][data-theme] .hero--lead::before {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-decor);
+  pointer-events: none;
+  border-radius: inherit;
+  -webkit-mask-image: none;
+  mask-image: none;
+  background:
+    radial-gradient(650px 280px at 80% 0%, rgba(56, 189, 248, .28), transparent 68%),
+    radial-gradient(520px 260px at 8% 100%, rgba(168, 85, 247, .24), transparent 68%),
+    radial-gradient(420px 220px at 60% 80%, rgba(52, 211, 153, .14), transparent 70%);
+  animation: ny-hero-aurora 8s ease-in-out infinite alternate;
+}
+@keyframes ny-hero-aurora {
+  from { filter: hue-rotate(0deg) saturate(1); opacity: .85; }
+  to { filter: hue-rotate(22deg) saturate(1.25); opacity: 1; }
+}
+:root[data-ny="ny"][data-theme] .hero--lead::after {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  z-index: var(--z-decor);
+  pointer-events: none;
+  border-radius: inherit;
+  transform: none;
+  background:
+    radial-gradient(circle at 12% 22%, rgba(255, 220, 130, .8) 0 2px, transparent 5px),
+    radial-gradient(circle at 84% 18%, rgba(140, 220, 255, .8) 0 2.5px, transparent 6px),
+    radial-gradient(circle at 70% 72%, rgba(255, 140, 180, .65) 0 2px, transparent 5px),
+    radial-gradient(circle at 28% 78%, rgba(160, 255, 200, .6) 0 1.8px, transparent 4.5px),
+    radial-gradient(circle at 92% 58%, rgba(255, 220, 130, .6) 0 1.5px, transparent 4px);
+  animation: ny-bokeh 5s ease-in-out infinite alternate;
+}
+@keyframes ny-bokeh {
+  0%, 100% { opacity: .35; transform: scale(1); }
+  50% { opacity: .95; transform: scale(1.03); }
+}
+
+/* Переливающиеся цифры недели. */
+:root[data-ny="ny"][data-theme] .hero--lead .hero__week .hero__num {
+  background: linear-gradient(90deg, #7dd3fc, #818cf8, #e879f9, #fb7185, #fbbf24, #7dd3fc);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: ny-numshift 6s linear infinite;
+  filter: drop-shadow(0 0 18px rgba(129, 140, 248, .35));
+}
+@keyframes ny-numshift {
+  0% { background-position: 0% 0; }
+  100% { background-position: 300% 0; }
+}
+:root[data-ny="ny"][data-theme] .hero__brandline b { color: #8fe3ff; }
+
+/* Свечение бренда. */
+:root[data-ny="ny"][data-theme] .brand__num {
+  background: linear-gradient(145deg, #e0f2fe, #7dd3fc 45%, #818cf8);
+  color: #04111f;
+  box-shadow: 0 0 0 1px rgba(224, 242, 254, .6), 0 0 28px -6px rgba(125, 211, 252, .85);
+  animation: ny-brand-pulse 3.5s ease-in-out infinite alternate;
+}
+@keyframes ny-brand-pulse {
+  from { box-shadow: 0 0 0 1px rgba(224, 242, 254, .5), 0 0 16px -8px rgba(125, 211, 252, .6); }
+  to { box-shadow: 0 0 0 1px rgba(224, 242, 254, .8), 0 0 30px -4px rgba(129, 140, 248, .95); }
+}
+
+/* Карточки и лидер. */
+:root[data-ny="ny"][data-theme] .panel,
+:root[data-ny="ny"][data-theme] .forum-post {
+  border-color: rgba(125, 211, 252, .2);
+  box-shadow: 0 18px 50px -30px rgba(56, 189, 248, .25);
+}
+:root[data-ny="ny"][data-theme] .hud {
+  border-color: rgba(125, 211, 252, .24);
+}
+:root[data-ny="ny"][data-theme] .leader {
+  border-color: rgba(255, 212, 122, .36);
+  box-shadow: 0 0 0 1px rgba(255, 212, 122, .08), 0 20px 60px -36px rgba(255, 190, 92, .45);
+}
+:root[data-ny="ny"][data-theme] .hero__cta--primary {
+  box-shadow: 0 0 28px -8px rgba(125, 211, 252, .8);
+  animation: ny-cta 3s ease-in-out infinite alternate;
+}
+@keyframes ny-cta {
+  from { box-shadow: 0 0 18px -10px rgba(125, 211, 252, .5); }
+  to { box-shadow: 0 0 34px -6px rgba(129, 140, 248, .9); }
+}
+
+/* Снежинка в углу карточки. */
+:root[data-ny="ny"][data-theme] .panel::before {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 8px 8px auto auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 0;
+  pointer-events: none;
+  opacity: .35;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%239bd7ff' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M32 6v52M9.5 19l45 26M54.5 19l-45 26'/%3E%3Cpath d='M32 14l-5-4M32 14l5-4M32 50l-5 4M32 50l5 4M15 24l-2-6M15 24l-5 3M49 40l2 6M49 40l5-3M49 24l2-6M49 24l5 3M15 40l-2 6M15 40l-5-3'/%3E%3C/svg%3E") center / contain no-repeat;
+  animation: ny-flake 5s ease-in-out infinite alternate;
+}
+@keyframes ny-flake {
+  from { transform: rotate(-8deg) scale(.95); opacity: .25; }
+  to { transform: rotate(8deg) scale(1.05); opacity: .5; }
+}
+
+/* Светлая тема: тёплая бумага, глубокие синие и золотые краски. */
+:root[data-ny="ny"][data-theme="light"] .site-head {
+  background: linear-gradient(180deg, rgba(255, 253, 248, .93), rgba(246, 241, 232, .86));
+  backdrop-filter: blur(12px) saturate(1.15);
+  -webkit-backdrop-filter: blur(12px) saturate(1.15);
+  border-bottom-color: transparent;
+  box-shadow: 0 1px 0 rgba(29, 78, 216, .16), 0 12px 36px -28px rgba(161, 98, 7, .42) !important;
+}
+
+:root[data-ny="ny"][data-theme="light"] .site-head::after {
+  background:
+    radial-gradient(circle at 10px 6px, var(--ny-gold) 0 2.6px, rgba(161, 98, 7, .28) 2.6px 5.2px, transparent 5.7px) 0 0 / 64px 18px repeat-x,
+    radial-gradient(circle at 42px 8px, var(--ny-red) 0 2.3px, rgba(194, 65, 12, .28) 2.3px 4.8px, transparent 5.3px) 0 0 / 128px 18px repeat-x,
+    radial-gradient(circle at 100px 8px, var(--ny-green) 0 2.2px, rgba(21, 128, 61, .24) 2.2px 4.6px, transparent 5.1px) 0 0 / 192px 18px repeat-x,
+    radial-gradient(circle at 150px 6px, var(--ny-blue) 0 2px, rgba(29, 78, 216, .26) 2px 4.4px, transparent 4.8px) 0 0 / 256px 18px repeat-x,
+    linear-gradient(90deg, transparent, rgba(161, 98, 7, .32) 6%, rgba(161, 98, 7, .32) 94%, transparent) 0 4px / 100% 1px no-repeat;
+  filter: drop-shadow(0 1px 3px rgba(161, 98, 7, .25));
+  animation: ny-garland-flicker-light 3.8s ease-in-out infinite alternate;
+}
+@keyframes ny-garland-flicker-light {
+  0% { opacity: .82; filter: drop-shadow(0 1px 2px rgba(161, 98, 7, .22)); }
+  35% { opacity: 1; filter: drop-shadow(0 1px 6px rgba(161, 98, 7, .38)); }
+  70% { opacity: .9; filter: drop-shadow(0 1px 4px rgba(29, 78, 216, .3)); }
+  100% { opacity: 1; filter: drop-shadow(0 1px 7px rgba(29, 78, 216, .4)); }
+}
+
+:root[data-ny="ny"][data-theme="light"] .hero--lead::before {
+  background:
+    radial-gradient(650px 280px at 80% 0%, rgba(29, 78, 216, .18), transparent 68%),
+    radial-gradient(520px 260px at 8% 100%, rgba(109, 40, 217, .16), transparent 68%),
+    radial-gradient(420px 220px at 60% 80%, rgba(194, 65, 12, .12), transparent 70%);
+}
+
+:root[data-ny="ny"][data-theme="light"] .hero--lead::after {
+  background:
+    radial-gradient(circle at 12% 22%, rgba(161, 98, 7, .55) 0 2px, transparent 5px),
+    radial-gradient(circle at 84% 18%, rgba(29, 78, 216, .5) 0 2.5px, transparent 6px),
+    radial-gradient(circle at 70% 72%, rgba(194, 65, 12, .4) 0 2px, transparent 5px),
+    radial-gradient(circle at 28% 78%, rgba(21, 128, 61, .38) 0 1.8px, transparent 4.5px),
+    radial-gradient(circle at 92% 58%, rgba(161, 98, 7, .42) 0 1.5px, transparent 4px);
+}
+
+:root[data-ny="ny"][data-theme="light"] .hero--lead .hero__week .hero__num {
+  background: linear-gradient(90deg, #1d4ed8, #6d28d9, #be123c, #b45309, #1d4ed8);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: ny-numshift 6s linear infinite;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .7)) drop-shadow(0 10px 22px rgba(67, 56, 202, .18));
+}
+:root[data-ny="ny"][data-theme="light"] .hero__brandline b { color: #1d4ed8; }
+
+:root[data-ny="ny"][data-theme="light"] .brand__num {
+  background: linear-gradient(145deg, #1e3a8a, #4338ca 48%, #6d28d9);
+  color: #fffdf8;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .5), 0 4px 16px -8px rgba(29, 78, 216, .5);
+  animation: ny-brand-pulse-light 3.5s ease-in-out infinite alternate;
+}
+@keyframes ny-brand-pulse-light {
+  from { box-shadow: 0 0 0 1px rgba(255, 255, 255, .5), 0 4px 14px -8px rgba(29, 78, 216, .45); }
+  to { box-shadow: 0 0 0 1px rgba(255, 255, 255, .85), 0 6px 22px -6px rgba(109, 40, 217, .55); }
+}
+
+:root[data-ny="ny"][data-theme="light"] .panel,
+:root[data-ny="ny"][data-theme="light"] .forum-post {
+  border-color: rgba(161, 98, 7, .28);
+  box-shadow: 0 18px 42px -32px rgba(29, 78, 216, .28);
+}
+:root[data-ny="ny"][data-theme="light"] .hud {
+  border-color: rgba(29, 78, 216, .24);
+}
+:root[data-ny="ny"][data-theme="light"] .leader {
+  border-color: rgba(161, 98, 7, .42);
+  box-shadow: inset 3px 0 0 rgba(161, 98, 7, .55), 0 18px 50px -32px rgba(161, 98, 7, .38);
+}
+:root[data-ny="ny"][data-theme="light"] .hero__cta--primary {
+  box-shadow: 0 4px 16px -8px rgba(29, 78, 216, .45);
+  animation: ny-cta-light 3s ease-in-out infinite alternate;
+}
+@keyframes ny-cta-light {
+  from { box-shadow: 0 3px 12px -8px rgba(29, 78, 216, .45); }
+  to { box-shadow: 0 5px 18px -6px rgba(161, 98, 7, .5); }
+}
+
+:root[data-ny="ny"][data-theme="light"] .panel::before {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%231d4ed8' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M32 6v52M9.5 19l45 26M54.5 19l-45 26'/%3E%3Cpath d='M32 14l-5-4M32 14l5-4M32 50l-5 4M32 50l5 4M15 24l-2-6M15 24l-5 3M49 40l2 6M49 40l5-3M49 24l2-6M49 24l5 3M15 40l-2 6M15 40l-5-3'/%3E%3C/svg%3E") center / contain no-repeat;
+  animation: ny-flake-light 5s ease-in-out infinite alternate;
+}
+@keyframes ny-flake-light {
+  from { transform: rotate(-8deg) scale(.95); opacity: .4; }
+  to { transform: rotate(8deg) scale(1.05); opacity: .68; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-ny="ny"][data-theme] body,
+  :root[data-ny="ny"][data-theme] body::before,
+  :root[data-ny="ny"][data-theme] body::after,
+  :root[data-ny="ny"][data-theme] .site-head::after,
+  :root[data-ny="ny"][data-theme] .hero--lead::before,
+  :root[data-ny="ny"][data-theme] .hero--lead::after,
+  :root[data-ny="ny"][data-theme] .hero--lead .hero__week .hero__num,
+  :root[data-ny="ny"][data-theme] .brand__num,
+  :root[data-ny="ny"][data-theme] .hero__cta--primary,
+  :root[data-ny="ny"][data-theme] .panel::before {
+    animation: none !important;
+  }
+}
