@@ -3644,3 +3644,91 @@ body:has(.chat-layout) #app { flex: none; }
     animation: none !important;
   }
 }
+
+/*
+  ПОЛИРОВКА ПОСЛЕ ОБХОДА.
+
+  Файл грузится раньше redesign.css, поэтому у каждого правила здесь селектор
+  сильнее его одноимённого: иначе каскад молча возвращает старую раскладку.
+*/
+
+/* Лента обновлений: подпись фазы шире своей колонки и печаталась поверх
+   заголовка. На широком экране колонка расширена, на телефоне строка фазы
+   встаёт над заголовком в одну колонку. Сама панель журнала длинная (десятки
+   записей), поэтому общий подъём панели здесь выключен: он не должен
+   задерживать показ и без того высокой страницы. */
+html body[data-route="updates"] .upd-page {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+html body[data-route="updates"] .upd-page .feed-card {
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+}
+html body[data-route="updates"] .upd-page .feed-card__phase {
+  white-space: nowrap;
+}
+@media (max-width: 759px) {
+  html body[data-route="updates"] .upd-page .feed-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-hair) 0;
+  }
+  html body[data-route="updates"] .upd-page .feed-card__phase {
+    grid-row: auto;
+    grid-column: 1;
+    padding-top: 0;
+  }
+  html body[data-route="updates"] .upd-page .feed-card__title,
+  html body[data-route="updates"] .upd-page .feed-card__text,
+  html body[data-route="updates"] .upd-page .feed-card__when,
+  html body[data-route="updates"] .upd-page .feed-card__left,
+  html body[data-route="updates"] .upd-page .feed-card__source,
+  html body[data-route="updates"] .upd-page .feed-card__action {
+    grid-column: 1;
+  }
+  html body[data-route="updates"] .upd-page .feed-card__when,
+  html body[data-route="updates"] .upd-page .feed-card__left {
+    justify-self: start;
+  }
+}
+
+/* Карточки ролей: пункт уже несёт свой маркер «•» в тексте, а список рисовал
+   второй маркер списка — строка начиналась с двух точек. */
+html body[data-route="guide"] .role-card ul {
+  list-style: none;
+  padding-left: 0;
+}
+
+/* Хронология: на телефоне ряд «Тип» дублировал выпадающий список, который
+   его заменяет, и растягивал страницу вбок. */
+@media (max-width: 759px) {
+  html body[data-route="timeline"] .ctl--tl .seg.seg--type {
+    display: none;
+  }
+}
+
+/* Витрина продаж: подпись «показывать проданные» была 10 px при системном
+   флажке 16 px. Флажок получает размер и цвет сайта, подпись — читаемую
+   строку и общую высоту цели. */
+html body[data-route="accounts"] .accounts-controls label.accounts-controls__sold {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: 24px;
+  color: var(--dim);
+  font-size: var(--fs-meta);
+  cursor: pointer;
+}
+html body[data-route="accounts"] .accounts-controls label.accounts-controls__sold input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  flex: none;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+@media (hover: none) and (pointer: coarse) {
+  html body[data-route="accounts"] .accounts-controls label.accounts-controls__sold {
+    min-height: 44px;
+  }
+}
