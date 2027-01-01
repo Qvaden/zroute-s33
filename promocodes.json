@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-31T12:31:19.620Z",
+  "updated": "2027-01-01T12:58:41.990Z",
   "total": 64,
-  "active": 33,
-  "inactive": 31,
+  "active": 29,
+  "inactive": 35,
   "codes": [
     {
       "code": "26CHOCO",
@@ -107,18 +107,6 @@
       "rewards": "200 алмазов, 10 ресурсных сундуков и 30 ускорений по 1 минуты"
     },
     {
-      "code": "ZRR0ZWEN",
-      "status": "active",
-      "date": "2026-10-02",
-      "rewards": "300 алмазов"
-    },
-    {
-      "code": "ZRR2026",
-      "status": "active",
-      "date": "2026-04-07",
-      "rewards": "200 алмазов, 5 ресурсных сундуков и 10 ускорений по 1 минуты"
-    },
-    {
       "code": "ZRR20X26",
       "status": "active",
       "date": "2026-10-30",
@@ -128,18 +116,6 @@
       "code": "ZRR2NX6Q",
       "status": "active",
       "date": "2026-10-02",
-      "rewards": "300 алмазов"
-    },
-    {
-      "code": "ZRR2PDVQ",
-      "status": "active",
-      "date": "2026-09-18",
-      "rewards": "300 алмазов"
-    },
-    {
-      "code": "ZRR4XTW7",
-      "status": "active",
-      "date": "2026-09-18",
       "rewards": "300 алмазов"
     },
     {
@@ -359,16 +335,40 @@
       "rewards": "300 алмазов, 10 ресурсных сундуков и 25 ускорений по 1 минуты"
     },
     {
+      "code": "ZRR0ZWEN",
+      "status": "inactive",
+      "date": "2026-10-02",
+      "rewards": "300 алмазов"
+    },
+    {
       "code": "ZRR100S",
       "status": "inactive",
       "date": "2026-10-24",
       "rewards": ""
     },
     {
+      "code": "ZRR2026",
+      "status": "inactive",
+      "date": "2026-04-07",
+      "rewards": "200 алмазов, 5 ресурсных сундуков и 10 ускорений по 1 минуты"
+    },
+    {
       "code": "ZRR2573Q",
       "status": "inactive",
       "date": "2026-10-24",
       "rewards": ""
+    },
+    {
+      "code": "ZRR2PDVQ",
+      "status": "inactive",
+      "date": "2026-09-18",
+      "rewards": "300 алмазов"
+    },
+    {
+      "code": "ZRR4XTW7",
+      "status": "inactive",
+      "date": "2026-09-18",
+      "rewards": "300 алмазов"
     },
     {
       "code": "ZRRUSG26",
